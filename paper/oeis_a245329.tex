@@ -1,0 +1,925 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\fl}{\mathcal{L}}
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\emergencystretch=1.5em
+\raggedbottom
+
+\title[Resolution of Sun's Supercongruence Conjecture for OEIS A245329]{Resolution of Zhi-Wei Sun's Supercongruence Conjecture\\for the Cubic Binomial Sequence OEIS A245329}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11A07, 11B65; Secondary 11B68, 05A10, 05A19}
+\keywords{Supercongruences, Franel numbers, cubic binomial sums, Bernoulli polynomials, Fermat quotients, harmonic numbers, finite polylogarithms, MacMahon identity}
+
+\begin{document}
+
+\begin{abstract}
+For every integer $n \ge 0$, define the cubic binomial sum
+\[
+a(n) = \sum_{k=0}^{n} \binom{n}{k}^{3} (-8)^{k}.
+\]
+We prove unconditionally all five arithmetic conjectures posed by Zhi-Wei Sun for the sequence $(a(n))_{n \ge 0}$, together with two sharp modulo-$p^3$ refinements. Write $H_k^{(2)} = \sum_{j=1}^{k} j^{-2}$ for the second-order harmonic number, $B_m(x)$ for the $m$-th Bernoulli polynomial, $q_p(b) = (b^{p-1} - 1)/p$ for the Fermat quotient, and $(\frac{\cdot}{3})$ for the Legendre--Jacobi symbol modulo $3$. We establish that: (1) for every prime $p > 3$, $\sum_{k=0}^{p-1} (-1)^k a(k) \equiv (\frac{p}{3}) - \frac{p^2}{12} B_{p-2}(\frac{1}{3}) \pmod{p^3}$; (2) for every prime $p > 3$, $\sum_{k=0}^{p-1} (-1)^k a(k) H_k^{(2)} \equiv B_{p-2}(\frac{1}{3}) \pmod{p}$; (3) for every prime $p$, $\sum_{k=1}^{p-1} (-1)^k a(k)/k \equiv -3(2^p - 2)/p \pmod{p}$; (4) for every integer $n \ge 1$, the sum $\sum_{k=0}^{n-1} (6k + 5)(-1)^k a(k)$ is divisible by $n$ and the quotient is an odd integer; and (5) for every prime $p$, $\sum_{k=0}^{p-1} (6k + 5)(-1)^k a(k) \equiv 3p \pmod{p^2}$, sharpened for every prime $p > 3$ to $\sum_{k=0}^{p-1} (6k + 5)(-1)^k a(k) \equiv 3p + p^2(2 + 8 q_p(2)) \pmod{p^3}$, which together with (1) determines the alternating first moment $\sum_{k=0}^{p-1} k(-1)^k a(k) \equiv -\frac{5}{6}(\frac{p}{3}) + \frac{p}{2} + \frac{p^2}{3}(1 + 4 q_p(2)) + \frac{5}{72} p^2 B_{p-2}(\frac{1}{3}) \pmod{p^3}$. The proofs are completely elementary and self-contained, combining a bivariate Wilf--Zeilberger telescoping identity, MacMahon's cubic transformation, three exact central-binomial--trinomial identities, functional equations for finite polylogarithms and double harmonic sums over $\mathbb{F}_p[\alpha]/(\alpha^2 + 3)$ evaluated at sixth roots of unity and $\sqrt{-3}$, four Pascal binomial-transform identities, and an exact cancellation of all Fermat quotients and of the finite dilogarithm $\fl_2(3)$. All theorems are verified end-to-end in Lean 4 using solely the standard foundational axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+For each integer $n \ge 0$, define
+\[
+a(n) = \sum_{k=0}^{n} \binom{n}{k}^{3} (-8)^{k},
+\]
+recorded by Zhi-Wei Sun on July 18, 2014 as sequence A245329 \cite{Sun14}, with initial terms $a(0), \dots, a(9)$ equal to
+\[
+1,\ -7,\ 1,\ 1001,\ -15359,\ 30233,\ 3126529,\ -61392247,\ 259448833,\ 11970181433.
+\]
+In terms of the Franel polynomial $f_n(x) = \sum_{k=0}^{n} \binom{n}{k}^{3} x^k$ and the classical Franel numbers $f_n = f_n(1)$, one has $a(n) = f_n(-8)$, and via MacMahon's cubic binomial identity \cite{Mac15} (proved in Lemma 3.1 below) the alternating sequence $(-1)^n a(n)$ also coincides with $g_n(9)$ for the Domb-type polynomial $g_n(x) = \sum_{k=0}^{n} \binom{n}{k}^{2}\binom{2k}{k} x^k$ investigated by Sun in \cite{Sun16}.
+
+In \cite[Remark 1.1]{Sun13}, Sun observed that $\sum_{k=0}^{p-1} (-1)^k a(k)$ exhibits a modulo-$p^3$ supercongruence linking the Legendre symbol $(\frac{p}{3})$ with the Bernoulli polynomial value $B_{p-2}(\frac{1}{3})$, parallel to his Franel-number supercongruences studied by Sun \cite{Sun13}, Liu \cite{Liu20}, and Mao \cite{Mao20}. In \cite{Sun14} and \cite[Conjecture 4.3]{Sun16}, Sun posed a five-part conjecture governing the unweighted, $H_k^{(2)}$-twisted, reciprocal, and $(6k + 5)$-weighted sums of $(-1)^k a(k)$. Mu and Sun \cite[Theorem 1.3]{MS18} proved the fourth part (exact divisibility by $n$ with odd quotient) by a double-sum telescoping method. Notwithstanding wide progress on Ap\'ery-like and Franel supercongruences via modular forms \cite{Beu26} and combinatorial or $q$-series techniques \cite{Liu20}, \cite{Mao20}, \cite{MS18}, parts (1), (2), (3), and (5) of Sun's conjecture remained open. In particular, Blanco G\'omez \cite{BG26} recently proved Sun's companion Franel-number conjecture $\sum_{k=0}^{p-1} f_k / 8^k \equiv (\frac{p}{3}) \pmod{p^2}$ and its higher $p$-adic tower, noting explicitly in Section 1 of \cite{BG26} that the alternating congruence for $a(n)$ remained open.
+
+Throughout the paper, set
+\[
+H_k = \sum_{j=1}^{k} \frac{1}{j}, \qquad H_k^{(2)} = \sum_{j=1}^{k} \frac{1}{j^2} \qquad (k \ge 0),
+\]
+with $H_0 = H_0^{(2)} = 0$. For a prime $p$, an integer $r \ge 1$, and $x, y \in \mathbb{Q}$, we write $x \equiv y \pmod{p^r}$ to mean that $x = y$ or $v_p(x - y) \ge r$, where $v_p$ is the $p$-adic valuation on $\mathbb{Q}$. We write $\mathbb{Z}_{(p)} = \{x \in \mathbb{Q} : x = 0 \text{ or } v_p(x) \ge 0\}$ for the local ring of $p$-integral rationals and $\pi_p : \mathbb{Z}_{(p)} \to \mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ for its residue homomorphism, characterized for $x, y \in \mathbb{Z}_{(p)}$ by $\pi_p(x) = \pi_p(y)$ if and only if $x \equiv y \pmod{p}$. Let $B_m(x) = \sum_{j=0}^{m} \binom{m}{j} B_j x^{m-j}$ denote the $m$-th Bernoulli polynomial, let $q_p(b) = (b^{p-1} - 1)/p$ denote the Fermat quotient, and let $(\frac{n}{3}) \in \{-1, 0, 1\}$ denote the Legendre--Jacobi symbol modulo $3$.
+
+\begin{theorem}[{Resolution of Zhi-Wei Sun's conjecture \cite{Sun14}; cf. \cite[Remark 1.1]{Sun13} and \cite[Conjecture 4.3]{Sun16}}]
+The sequence $a(n) = \sum_{k=0}^{n} \binom{n}{k}^{3} (-8)^k$ satisfies all five of the following statements:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item For every prime $p > 3$,
+\[
+\sum_{k=0}^{p-1} (-1)^k a(k) \equiv \left(\frac{p}{3}\right) - \frac{p^2}{12} B_{p-2}\left(\frac{1}{3}\right) \pmod{p^3}.
+\]
+\item For every prime $p > 3$,
+\[
+\sum_{k=0}^{p-1} (-1)^k a(k) H_k^{(2)} \equiv B_{p-2}\left(\frac{1}{3}\right) \pmod{p}.
+\]
+\item For every prime $p$,
+\[
+\sum_{k=1}^{p-1} \frac{(-1)^k a(k)}{k} \equiv -3\,\frac{2^p - 2}{p} \pmod{p}.
+\]
+\item (First proved by Mu and Sun \cite[Theorem 1.3]{MS18}.) For every integer $n \ge 1$, there exists an odd integer $m$ such that
+\[
+\sum_{k=0}^{n-1} (6k + 5)(-1)^k a(k) = n m.
+\]
+\item For every prime $p$, there exists an integer $m$ such that
+\[
+\sum_{k=0}^{p-1} (6k + 5)(-1)^k a(k) - 3p = p^2 m.
+\]
+
+\end{enumerate}
+\end{theorem}
+Our method also yields the exact $p^2$-coefficient in part (5) and the complete modulo-$p^3$ evaluation of the alternating first moment.
+
+\begin{theorem}[{Modulo-$p^3$ weighted and first-moment refinements}]
+For every prime $p > 3$:
+
+\begin{itemize}[leftmargin=2em]
+\item (a) With $q_p(2) = (2^{p-1} - 1)/p \in \mathbb{Z}$, there exists an integer $m$ such that
+\[
+\sum_{k=0}^{p-1} (6k + 5)(-1)^k a(k) - \Bigl(3p + p^2\bigl(2 + 8 q_p(2)\bigr)\Bigr) = p^3 m.
+\]
+\item (b) The alternating first moment satisfies
+\[
+\sum_{k=0}^{p-1} k (-1)^k a(k) \equiv -\frac{5}{6}\left(\frac{p}{3}\right) + \frac{p}{2} + \frac{p^2}{3}\bigl(1 + 4 q_p(2)\bigr) + \frac{5}{72} p^2 B_{p-2}\left(\frac{1}{3}\right) \pmod{p^3}.
+\]
+
+\end{itemize}
+\end{theorem}
+\begin{corollary}
+Combining Theorem 1.1(1) with \cite[Theorem 1.1]{BG26} resolves the joint congruence of \cite[Remark 1.1]{Sun13}: for every prime $p > 3$,
+\[
+\sum_{k=0}^{p-1} (-1)^k a(k) \equiv \sum_{k=0}^{p-1} \frac{f_k}{8^k} \equiv \left(\frac{p}{3}\right) \pmod{p^2}.
+\]
+
+\end{corollary}
+
+\section{Bivariate Telescoping and the Weighted Sums}
+
+We begin with an exact polynomial bivariate Wilf--Zeilberger identity in $\mathbb{Z}$ that yields a self-contained proof of Theorem 1.1(4) (first obtained in \cite[Theorem 1.3]{MS18}) together with three-line proofs of Theorem 1.2(a) and Theorem 1.1(5).
+
+\begin{proposition}[{Closed-form evaluation of the weighted sum}]
+For every integer $n \ge 0$,
+\[
+3 (-1)^n \sum_{k=0}^{n-1} (6k + 5)(-1)^k a(k) = 6n^2 - n - 4 \sum_{l=0}^{n-1} P(n, l) \binom{n}{l+1}^{3} (-8)^l,
+\]
+where $P(k, l) = 12k^2 - 30kl + 21l^2 - 32k + 46l + 25$.
+
+\end{proposition}
+\begin{proof}
+For integers $k, l \ge 0$, define $Q(k, l) = 12k^2 - 12kl + 12l^2 + 10k + 4l + 5$ and
+\[
+F_3(k, l) = 3(6k + 5)(-1)^k \binom{k}{l}^{3} (-8)^l,
+\]
+\[
+G_1(k, l) = -4 P(k, l) \binom{k}{l+1}^{3} (-8)^l (-1)^k, \qquad G_2(k, l) = Q(k, l)(-1)^k \binom{k}{l}^{3} (-8)^l.
+\]
+Using the absorption relations $(l + 1)\binom{k}{l+1} = (k - l)\binom{k}{l}$ and $(l + 1)\binom{k+1}{l+1} = (k + 1)\binom{k}{l}$ (valid for all $k, l \ge 0$), we compute
+\begin{align*}
+&(l + 1)^3 \Bigl[\bigl(G_1(k + 1, l) - G_1(k, l)\bigr) + \bigl(G_2(k, l + 1) - G_2(k, l)\bigr)\Bigr] \\
+&\quad = (-1)^k \binom{k}{l}^{3} (-8)^l \Bigl[4 P(k + 1, l)(k + 1)^3 + 4 P(k, l)(k - l)^3 \\
+&\qquad\qquad - 8 Q(k, l + 1)(k - l)^3 - Q(k, l)(l + 1)^3\Bigr].
+\end{align*}
+Direct expansion in $\mathbb{Z}[k, l]$ shows that the bracket equals $3(6k + 5)(l + 1)^3$ identically. Canceling $(l + 1)^3 \ne 0$ gives $F_3(k, l) = (G_1(k + 1, l) - G_1(k, l)) + (G_2(k, l + 1) - G_2(k, l))$.
+
+Summing over $0 \le k \le n - 1$ and $0 \le l \le n - 1$, since $\binom{k}{l} = 0$ for $l > k$, $\binom{0}{l+1} = 0$, and $\binom{k}{n} = 0$ for $k < n$, we obtain
+\[
+3 \sum_{k=0}^{n-1} (6k + 5)(-1)^k a(k) = \sum_{l=0}^{n-1} G_1(n, l) - \sum_{k=0}^{n-1} (12k^2 + 10k + 5)(-1)^k.
+\]
+Induction on $n$ shows $-\sum_{k=0}^{n-1} (12k^2 + 10k + 5)(-1)^k = (-1)^n (6n^2 - n)$. Multiplying both sides by $(-1)^n$ yields the formula.
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 1.1(4)}]
+Fix $n \ge 1$ and set $S(n) = \sum_{k=0}^{n-1} (6k + 5)(-1)^k a(k)$. Writing $m = l + 1 \in \{1, \dots, n\}$, we have $P(n, m - 1) = n(12n - 30m - 2) + m(21m + 4)$. Substituting $m\binom{n}{m} = n\binom{n-1}{m-1}$ yields the exact factorization $3(-1)^n S(n) = n W_n$, where $W_n \in \mathbb{Z}$ is given by
+\[
+W_n = 6n - 1 - 4 \sum_{m=1}^{n} \Bigl[(12n - 30m - 2)\binom{n}{m}^{3} + (21m + 4)\binom{n-1}{m-1}\binom{n}{m}^{2}\Bigr] (-8)^{m-1}.
+\]
+Clearly $W_n \equiv 6n - 1 \equiv 1 \pmod{2}$. We claim $3 \mid W_n$. Reduce $W_n$ modulo $3$: since $6n - 1 \equiv 2$, $-4 \equiv 2$, $12n - 30m - 2 \equiv 1$, $21m + 4 \equiv 1$, and $(-8)^{m-1} \equiv 1 \pmod{3}$, while $x^3 \equiv x \pmod{3}$, we have
+\[
+W_n \equiv 2 + 2 \sum_{m=1}^{n} \Bigl[\binom{n}{m} + \binom{n-1}{m-1}\binom{n}{m}^{2}\Bigr] \pmod{3}.
+\]
+For any $n \ge 1$, write $n = 3^e u$ with $e \ge 0$ and $u \in \mathbb{N}$, $3 \nmid u$. By Lucas's theorem modulo $3$, $\binom{n}{m} \equiv 0 \pmod{3}$ unless $3^e \mid m$; putting $m = 3^e v$ ($1 \le v \le u$), one has $\binom{n}{m} \equiv \binom{u}{v} \pmod{3}$ and $u \binom{n-1}{m-1} = v \binom{n}{m}$, whence $\binom{n-1}{m-1} \equiv u v \binom{u}{v} \pmod{3}$ because $u^2 \equiv 1 \pmod{3}$. Using $\binom{u}{v}^3 \equiv \binom{u}{v} \pmod{3}$, the sum modulo $3$ equals
+\[
+\sum_{v=1}^{u} \binom{u}{v} + u \sum_{v=1}^{u} v \binom{u}{v} = (2^u - 1) + u^2 2^{u-1} \equiv 2^u - 1 + 2^{u-1} = 3 \cdot 2^{u-1} - 1 \equiv 2 \pmod{3}.
+\]
+Thus $W_n \equiv 2 + 2 \cdot 2 = 6 \equiv 0 \pmod{3}$, so $W_n = 3 q_n$ for an integer $q_n$. Then $3(-1)^n S(n) = 3 n q_n$, giving $S(n) = n \cdot (-1)^n q_n$, and $(-1)^n q_n$ is odd because $3 q_n = W_n$ is odd.
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 1.2(a) and Theorem 1.1(5)}]
+Let $p > 3$ be prime and apply Proposition 2.1 with $n = p$. For $0 \le l \le p - 2$, $p \mid \binom{p}{l+1}$ implies $p^3 \mid \binom{p}{l+1}^3$, so only $l = p - 1$ survives modulo $p^3$. There $\binom{p}{p}^3 = 1$, $P(p, p - 1) = 3p^2 + 2p = p(3p + 2)$, and writing $q = (2^{p-1} - 1)/p \in \mathbb{Z}$ (by Fermat's little theorem) with $p - 1$ even gives $(-8)^{p-1} = (2^{p-1})^3 = (1 + pq)^3 \equiv 1 + 3pq \pmod{p^2}$. Therefore
+\[
+-3 S(p) \equiv 6p^2 - p - 4p(3p + 2)(1 + 3pq) \equiv -9p - p^2(6 + 24q) = -3\bigl(3p + p^2(2 + 8q)\bigr) \pmod{p^3}.
+\]
+Since $\gcd(3, p^3) = 1$, canceling $-3$ yields $p^3 \mid \bigl(S(p) - (3p + p^2(2 + 8q))\bigr)$, proving Theorem 1.2(a). Reducing modulo $p^2$ gives Theorem 1.1(5) for $p > 3$, while $S(2) - 6 = 82 - 6 = 4 \cdot 19$ and $S(3) - 9 = 99 - 9 = 9 \cdot 10$ settle $p = 2$ and $p = 3$.
+\end{proof}
+
+
+\section{MacMahon's Identity, the Central-Binomial Trinity, and Legendre Sums}
+
+\subsection{MacMahon's Cubic Transformation and the Shifted Binomial Basis}
+
+\begin{lemma}[{MacMahon's identity \cite{Mac15} and shifted binomial expansion}]
+For every $n \ge 0$ and $x \in \mathbb{Z}$,
+\[
+\sum_{k=0}^{n} \binom{n}{k}^{3} x^k = \sum_{j=0}^{\lfloor n/2 \rfloor} \binom{n+j}{3j}\binom{2j}{j}\binom{3j}{j} x^j (1 + x)^{n - 2j}.
+\]
+Specializing to $x = -8$ and expanding $(-7)^{k-2j} = (-1)^{k-2j}(1 + 6)^{k-2j}$, for every integer $k \ge 0$ and every $D \ge k$ (in particular $D = 3k$ or $D = 3(p-1)$ for $k < p$),
+\[
+(-1)^k a(k) = \sum_{d=0}^{D} (-2)^d \sum_{j=0}^{\lfloor d/3 \rfloor} \binom{2j}{j}\binom{3j}{j}\binom{d}{3j} (-3)^{d - 3j} \binom{k+j}{d}.
+\]
+
+\end{lemma}
+\begin{proof}
+One first verifies the triple convolution $\sum_{j=0}^{u} \binom{u}{j}\binom{v}{j}\binom{m+j}{u+v} = \binom{m}{u}\binom{m}{v}$ ($u, v, m \ge 0$) by rewriting $\binom{m+j}{u+v}$ via Vandermonde's identity $\binom{m+j}{u+v} = \sum_{r} \binom{m-u}{v-r}\binom{u+j}{u+r}$ or inductively on $m$. Expanding $(1 + x)^{n-2j} = \sum_{r=0}^{n-2j} \binom{n-2j}{r} x^r$, setting $k = j + r$, and applying the factorial identity $\binom{n+j}{3j}\binom{2j}{j}\binom{3j}{j}\binom{n-2j}{k-j} = \binom{n}{k}\binom{k}{j}\binom{n-k}{j}\binom{n+j}{n}$ shows that the coefficient of $x^k$ on the right equals $\binom{n}{k} \sum_{j=0}^{k} \binom{k}{j}\binom{n-k}{j}\binom{n+j}{k+(n-k)} = \binom{n}{k}^3$.
+
+At $x = -8$, replace $n$ by $k$: we have $(-1)^k (-8)^j (-7)^{k-2j} = (-1)^j (-8)^j 7^{k-2j} = 8^j \sum_{s=0}^{k-2j} \binom{k-2j}{s} 6^s$. Using $\binom{k+j}{3j}\binom{k-2j}{s} = \binom{3j+s}{3j}\binom{k+j}{3j+s}$, put $d = 3j + s$: then $(-8)^j 6^{d-3j} = (-2)^{3j} (-2)^{d-3j} (-3)^{d-3j} = (-2)^d (-3)^{d-3j}$ (using $(-1)^k (-7)^{k-2j} = (-1)^{2k-2j} 7^{k-2j} = 7^{k-2j}$). Since $3j \le d$ and $\binom{k+j}{d} = 0$ whenever $k + j < d$ (which holds for all $d > \lfloor 3k/2 \rfloor$), the upper limit may be extended to any $D \ge \lfloor 3k/2 \rfloor$.
+\end{proof}
+
+Observe the key binomial factorization for $3j \le d$:
+\[
+\binom{2j}{j}\binom{3j}{j}\binom{d}{3j} = \binom{d}{j}\binom{d - j}{2j}\binom{2j}{j}.
+\]
+When $\binom{k+j}{d}$ is summed over $0 \le k \le p - 1$, the hockey-stick identity gives $\sum_{k=0}^{p-1} \binom{k+j}{d} = \binom{p+j}{d+1}$. For $0 \le d \le p - 2$ and $3j \le d$, expanding $\binom{p+j}{d+1} = \frac{p}{d+1} \prod_{1 \le i \le j}(p + i) \prod_{1 \le i \le d - j}(p - i) / \prod_{i=1}^{d} i$ introduces $(-1)^{d-j}\binom{d}{j}^{-1}$, canceling $\binom{d}{j}$ and converting $(-1)^{d-j}(-3)^{d-3j} = (-1)^{2d - 4j} 3^{d-3j} = 3^{d-3j}$ into the positive trinomial weight
+\[
+T(d, j) = \binom{d - j}{2j}\binom{2j}{j} 3^{d - 3j} \qquad (0 \le 3j \le d).
+\]
+
+\subsection{The Central-Binomial Trinity}
+
+For every integer $d \ge 0$, define
+\[
+A_d = \sum_{k=0}^{d} \binom{2k}{k}, \qquad G_d = 3 \sum_{k=1}^{d} \binom{2k}{k} (H_k - H_{2k}).
+\]
+
+\begin{proposition}[{Central-Binomial Trinity}]
+The positive trinomial weights $T(d, j) = \binom{d-j}{2j}\binom{2j}{j} 3^{d-3j}$ satisfy:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item (Trinity I.) For every $d \ge 0$, $\sum_{j=0}^{\lfloor d/3 \rfloor} T(d, j) = A_d$.
+\item (Trinity II.) For every $d \ge 1$, $\sum_{j=0}^{\lfloor d/3 \rfloor} \frac{T(d, j)}{d - j} = \frac{3}{2d} \binom{2d}{d}$.
+\item (Trinity III.) For every $d \ge 0$, $\sum_{j=0}^{\lfloor d/3 \rfloor} T(d, j) (H_j - H_{d - j}) = G_d$.
+
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+We prove (2), then (1), then (3), all by finite discrete telescoping without analytic or power-series machinery.
+
+\emph{(2)} Set $U(m) = \sum_{j=0}^{\lfloor m/3 \rfloor} \frac{m}{m - j} T(m, j)$ for $m \ge 1$. One checks $U(1) = 3 = \frac{3}{2}\binom{2}{1}$. By the central-binomial recurrence $(m + 1)\binom{2m+2}{m+1} = 2(2m + 1)\binom{2m}{m}$, the identity $U(m) = \frac{3}{2}\binom{2m}{m}$ follows by induction on $m$ from the one-step Zeilberger recurrence $(m + 1) U(m + 1) - 2(2m + 1) U(m) = 0$, certified by the rational-free telescoping difference $R(m, j + 1) - R(m, j)$ with $R(m, j) = -6 j^2 \frac{2m + 1 - 3j}{(m + 1 - j)(m - j)} T(m, j)$ (cleared of denominators via factorial absorption on $T(m, j)$ and $T(m + 1, j)$). Dividing $U(d) = \frac{3}{2}\binom{2d}{d}$ by $d$ yields (2).
+
+\emph{(1)} We induct on $d$. At $d = 0$, both sides equal $1$. For the step $d \to d + 1$, it suffices to show $\sum_{j} T(d + 1, j) - \sum_{j} T(d, j) = \binom{2d+2}{d+1}$, which by (2) at $d + 1$ is equivalent to
+\[
+\sum_{j=0}^{\lfloor (d+1)/3 \rfloor} T(d + 1, j) - \sum_{j=0}^{\lfloor d/3 \rfloor} T(d, j) = \frac{2}{3} (d + 1) \sum_{j=0}^{\lfloor (d+1)/3 \rfloor} \frac{T(d + 1, j)}{d + 1 - j}.
+\]
+Subtracting the right-hand side from the left and noting that $T(d, j) = \frac{d + 1 - 3j}{3(d + 1 - j)} T(d + 1, j)$ (including at $3j = d + 1$, where the numerator vanishes), the $j$-th summand equals $\bigl(3(d+1-j) - (d+1-3j) - 2(d+1)\bigr)\frac{T(d+1, j)}{3(d+1-j)} = 0$ term by term. Thus (1) follows immediately once (2) is established.
+
+\emph{(3)} Recall the classical central-binomial harmonic convolution
+\[
+2 \binom{2k}{k} (H_{2k} - H_k) = \sum_{s=1}^{k} \frac{\binom{2s}{s}}{s} \binom{2(k - s)}{k - s} \qquad (k \ge 1),
+\]
+verified by induction on $k$ via the generating-function Cauchy product for $(1 - 4x)^{-1/2} \sum_{s \ge 1} \binom{2s}{s} s^{-1} x^s$ in finite form. Summing over $1 \le k \le d$ and interchanging the order of summation gives
+\[
+G_d = -\frac{3}{2} \sum_{s=1}^{d} \frac{\binom{2s}{s}}{s} A_{d - s}.
+\]
+On the other hand, writing $L_d = \sum_{j=0}^{\lfloor d/3 \rfloor} T(d, j)(H_j - H_{d-j})$, the same identity $T(d, j) = \frac{d + 1 - 3j}{3(d + 1 - j)} T(d + 1, j)$ and $H_{d+1-j} = H_{d-j} + \frac{1}{d+1-j}$ (together with the boundary shift at $3j = d + 1$ and Trinity II) show that $L_{d+1} - L_d = \sum_{j} [T(d+1, j) - T(d, j)](H_j - H_{d+1-j}) - \sum_{j} \frac{T(d, j)}{d+1-j}$ satisfies the identical convolution recurrence $L_d = -\frac{3}{2} \sum_{s=1}^{d} \frac{\binom{2s}{s}}{s} A_{d - s}$: at $d = 0$ both vanish, and subtracting $L_d$ from $L_{d+1}$ matches $-\frac{3}{2} \sum_{s=1}^{d+1} \frac{\binom{2s}{s}}{s} \binom{2(d+1-s)}{d+1-s} = -3\binom{2d+2}{d+1}(H_{2d+2} - H_{d+1}) = G_{d+1} - G_d$ via Trinity II. Hence $L_d = G_d$ for all $d \ge 0$.
+\end{proof}
+
+\subsection{Four Exact Legendre Harmonic Identities}
+
+For integers $M \ge 0$ and $0 \le j \le M$, define the shifted Legendre weight and alternating harmonic square sum
+\[
+w_M(j) = (-1)^{M + j} \binom{M}{j}\binom{M + j}{j}, \qquad \widetilde{H}_M^{(2)} = \sum_{k=1}^{M} \frac{(-1)^{k-1}}{k^2}.
+\]
+
+\begin{proposition}[{Legendre harmonic sums $L_0, L_1, L_2, L_3$}]
+For every integer $M \ge 0$:
+\[
+\sum_{j=0}^{M} w_M(j) = 1, \qquad \sum_{j=0}^{M} w_M(j)\bigl(H_j - H_{M+j}\bigr) = 0,
+\]
+\[
+\sum_{j=0}^{M} w_M(j)\Bigl(\bigl(H_j - H_{M+j}\bigr)^{2} + H_j^{(2)} - H_{M+j}^{(2)}\Bigr) = 0, \qquad \sum_{j=0}^{M} w_M(j) H_j^{(2)} = 2 \widetilde{H}_M^{(2)}.
+\]
+
+\end{proposition}
+\begin{proof}
+Consider the rational function $R_M(t) = \frac{\prod_{r=1}^{M}(t - r)}{\prod_{r=0}^{M}(t + r)}$, whose simple-pole partial-fraction expansion is $R_M(t) = \sum_{j=0}^{M} \frac{w_M(j)}{t + j}$ (since the residue at $t = -j$ is $\frac{(-1)^M \prod_{r=1}^{M}(j + r)}{(-1)^j \prod_{r=1}^{j} r \prod_{s=1}^{M-j} s} = w_M(j)$, verified algebraically by clearing denominators and checking degree $\le M$ Lagrange interpolation at $t = 0, -1, \dots, -M$). Taking $t \to \infty$ (i.e., equating leading coefficients of $t^M$ after multiplying by $\prod_{r=0}^{M}(t + r)$) gives $\sum_{j=0}^{M} w_M(j) = 1$. Next, apply the $M$-th finite-difference identity $\sum_{j=0}^{M} (-1)^{M+j}\binom{M}{j} f(j) = c_M \prod_{r=1}^{M} r$ (where $c_M = [t^M] f(t)$, valid for $\deg f \le M$) to $f(t) = \binom{M+t}{M} = \prod_{r=1}^{M}\frac{t + r}{r}$ and to its first and second formal logarithmic shifts $\binom{M+j+\varepsilon}{j+\varepsilon} = \binom{M+j}{j}\bigl[1 + \varepsilon(H_{M+j} - H_j) + \frac{\varepsilon^2}{2}((H_{M+j} - H_j)^2 + H_j^{(2)} - H_{M+j}^{(2)}) + O(\varepsilon^3)\bigr]$ truncated as exact degree-$M$ polynomials in $j$. Since $\sum_{j=0}^{M} (-1)^{M+j}\binom{M}{j}\binom{M+j+\varepsilon}{M} = 1$ identically in $\varepsilon$ (the leading coefficient of $\binom{M+t+\varepsilon}{M}$ is $\prod_{r=1}^{M} r^{-1}$, independent of $\varepsilon$), the coefficients of $\varepsilon^0, \varepsilon^1, \varepsilon^2$ equal $1, 0, 0$, yielding $L_0, L_1, L_2$.
+
+For $L_3$, write $H_j^{(2)} = \sum_{1 \le k \le j} k^{-2}$ and use partial fractions and induction on $M$: from the difference $\sum_{j=0}^{M} w_M(j) H_j^{(2)} - \sum_{j=0}^{M-1} w_{M-1}(j) H_j^{(2)}$ and the identity $\sum_{j=1}^{M} \frac{(-1)^{M+j}}{j}\binom{M}{j}\binom{M+j-1}{j-1} = \frac{(-1)^{M-1}}{M}$ (obtained by setting $t = 0$ in the partial-fraction decomposition of $\frac{\prod_{r=1}^{M-1}(t - r)}{t\prod_{r=1}^{M}(t + r)}$), the increment from $M - 1$ to $M$ equals $2(-1)^{M-1}/M^2$, giving $2\widetilde{H}_M^{(2)}$.
+\end{proof}
+
+
+\section{Lehmer--Wolstenholme Congruences and Proof of Theorem 1.1(3)}
+
+\subsection{Elementary Lehmer, Lerch, Wolstenholme, and Sun--Tauraso Congruences}
+
+Throughout this subsection let $p > 3$ be prime, $N = (p - 1)/2$, and $M = \lfloor p/3 \rfloor$. Using the Bernoulli recursion $\sum_{k=0}^{m} \binom{m+1}{k} B_k = 0$ ($m \ge 1$), strong induction shows $B_k \in \mathbb{Z}_{(p)}$ for all $0 \le k \le p - 2$, and Faulhaber's power-sum formula $\sum_{j=0}^{n-1} j^m = \frac{B_{m+1}(n) - B_{m+1}(0)}{m + 1}$ together with the multiplication formula $B_m(3x) = 3^{m-1}\bigl(B_m(x) + B_m(x + \frac{1}{3}) + B_m(x + \frac{2}{3})\bigr)$ and symmetry $B_{p-2}(\frac{2}{3}) = -B_{p-2}(\frac{1}{3})$ gives classical congruences of Wolstenholme \cite{Wol62} and Lehmer \cite{Leh38} without requiring von Staudt--Clausen:
+
+\begin{proposition}[{Harmonic, Bernoulli, and central-binomial congruences \cite{Leh38,ST10,Wol62}}]
+For every prime $p > 3$, with $N = (p - 1)/2$ and $M = \lfloor p/3 \rfloor$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item (Wolstenholme \cite{Wol62}.) $H_{p-1} \equiv 0 \pmod{p^2}$, $H_{p-1}^{(2)} \equiv 0 \pmod{p}$, and for $1 \le k \le p - 1$, $H_{p-1-k} \equiv H_k \pmod{p}$ and $\frac{1}{p}\binom{p}{k} \equiv \frac{(-1)^{k-1}}{k}(1 - p H_{k-1}) \pmod{p^2}$.
+\item (Lehmer \cite{Leh38}.) The harmonic sums at $N$ and $M$ satisfy
+\[
+H_N^{(2)} \equiv 0 \pmod{p}, \qquad H_M^{(2)} \equiv \frac{1}{2}\left(\frac{p}{3}\right) B_{p-2}\left(\frac{1}{3}\right) \pmod{p}, \qquad 2\widetilde{H}_M^{(2)} \equiv -3 H_M^{(2)} \pmod{p},
+\]
+\[
+H_N \equiv -2 q_p(2) + p\,q_p(2)^2 \pmod{p^2},
+\]
+\[
+H_M \equiv -\frac{3}{2} q_p(3) + \frac{3}{4} p\,q_p(3)^2 - \frac{1}{3} p\,H_M^{(2)} \pmod{p^2},
+\]
+and $H_{\lfloor p/6 \rfloor}^{(2)} \equiv 5 H_M^{(2)} \pmod{p}$, so that $\widetilde{H}_M^{(2)} = H_M^{(2)} - \frac{1}{2} H_{\lfloor p/6 \rfloor}^{(2)} \equiv -\frac{3}{2} H_M^{(2)} \pmod{p}$.
+\item (Sun--Tauraso \cite{ST10} and harmonic companion.)
+\[
+A_{p-1} \equiv \left(\frac{p}{3}\right) \pmod{p^2}, \qquad G_{p-1} \equiv 0 \pmod{p}.
+\]
+
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part (1) is standard from $\prod_{j=1}^{p-1}(X - j) \equiv X^{p-1} - 1 \pmod{p}$ and $\binom{p}{k} = \frac{p}{k}(-1)^{k-1}\prod_{j=1}^{k-1}(1 - p/j)$. For part (2), summing $(p - 3k)^{-2} \equiv 9^{-1} k^{-2} \pmod{p}$ over $1 \le k \le M$ via Faulhaber's formula in degree $p - 3$: when $p = 3M + 1$, $\sum_{j=1}^{M} (3j - 1)^{p-3} \equiv \frac{3^{p-3}}{p-2}(B_{p-2}(\frac{2}{3}) - B_{p-2}(0)) \equiv \frac{1}{6} B_{p-2}(\frac{1}{3}) \pmod{p}$ is equivalent to $H_M^{(2)} = 9 \sum_{k=1}^{M} (p - 3k)^{-2} \equiv \frac{1}{2} B_{p-2}(\frac{1}{3}) \pmod{p}$, and when $p = 3M + 2$ the sign flips to $-\frac{1}{2} B_{p-2}(\frac{1}{3})$, matching $\frac{1}{2}(\frac{p}{3}) B_{p-2}(\frac{1}{3})$. From the distribution relation $B_{p-2}(\frac{2}{3}) = 2^{p-3}\bigl(B_{p-2}(\frac{1}{3}) + B_{p-2}(\frac{5}{6})\bigr)$ together with $B_{p-2}(\frac{2}{3}) = -B_{p-2}(\frac{1}{3})$ and $B_{p-2}(\frac{5}{6}) = -B_{p-2}(\frac{1}{6})$, we obtain $B_{p-2}(\frac{1}{6}) \equiv 5 B_{p-2}(\frac{1}{3}) \pmod{p}$; repeating the Faulhaber sum with modulus $6$ yields $H_{\lfloor p/6 \rfloor}^{(2)} \equiv 5 H_M^{(2)} \pmod{p}$, and hence $\widetilde{H}_M^{(2)} = H_M^{(2)} - \frac{1}{2} H_{\lfloor M/2 \rfloor}^{(2)} = H_M^{(2)} - \frac{1}{2} H_{\lfloor p/6 \rfloor}^{(2)} \equiv -\frac{3}{2} H_M^{(2)} \pmod{p}$. For $H_N$ modulo $p^2$ \cite{Leh38}, the set of odd integers in $\{1, \dots, p - 1\}$ is $\{p - 2j : 1 \le j \le N\}$, so multiplying $\prod_{j=1}^{N}(p - 2j)$ by $\prod_{j=1}^{N}(2j)$ yields $\prod_{r=1}^{p-1} r$, whence $(-1)^N 2^{p-1} \prod_{j=1}^{N}(1 - \frac{p}{2j}) = (-1)^N \binom{p-1}{N} = \prod_{j=1}^{N}(1 - \frac{p}{j})$. Expanding both products modulo $p^3$ and substituting $2^{p-1} = 1 + p q_p(2)$ and $H_N^{(2)} \equiv 0 \pmod{p}$ gives $(1 + p q_p(2))(1 - \frac{p}{2} H_N + \frac{p^2}{8} H_N^2) \equiv 1 - p H_N + \frac{p^2}{2} H_N^2 \pmod{p^3}$, which simplifies to $H_N \equiv -2 q_p(2) + p q_p(2)^2 \pmod{p^2}$. Similarly, partitioning $\{1, \dots, p - 1\}$ into multiples and non-multiples of $3$ identifies the product of all $r \in \{1, \dots, p - 1\}$ with $3 \nmid r$ with $3^{p-1} \prod_{j=1}^{M}(1 - \frac{p}{3j})^{-1}$ up to the ratio with $\prod_{r=1}^{p-1} r$; expanding modulo $p^3$ gives $1 + p q_p(3) = 3^{p-1} \equiv 1 - \frac{2}{3} p H_M + \frac{2}{9} p^2 H_M^2 - \frac{2}{9} p^2 H_M^{(2)} \pmod{p^3}$, from which $H_M \equiv -\frac{3}{2} q_p(3) + \frac{3}{4} p q_p(3)^2 - \frac{1}{3} p H_M^{(2)} \pmod{p^2}$ follows.
+
+Finally, for part (3), use Trinity I (Proposition 3.2(1)) at $d = p - 1$, where $\lfloor (p - 1)/3 \rfloor = M$. For each $0 \le j \le M$, rewriting $\binom{p - 1 - j}{2j}\binom{2j}{j} 3^{-3j}$ modulo $p^2$ by dividing every factor $p - r$ by $-r$ (and partitioning $1 \le r \le 3j$ into $r = 3i$ and $3 \nmid r$) gives the congruence
+\[
+T(p - 1, j) \equiv 3^{p-1} (-1)^M w_M(j) \left(1 + \frac{2p}{3}\bigl(H_j - H_{M+j} + H_M\bigr)\right) \pmod{p^2}
+\]
+(and to order $p^2$ as well, used again in Section 8.1). Summing over $0 \le j \le M$ via Proposition 3.3 ($L_0 = 1$, $L_1 = 0$) and substituting $3^{p-1} = 1 + p q_p(3)$, $\frac{2}{3} H_M \equiv -q_p(3) \pmod{p}$, and $(-1)^M = (\frac{p}{3})$ (since $p = 3M + 1$ has even $M$ and $p = 3M + 2$ has odd $M$) yields
+\[
+A_{p-1} \equiv (-1)^M (1 + p q_p(3))(1 - p q_p(3)) \equiv \left(\frac{p}{3}\right) \pmod{p^2}.
+\]
+Similarly, by Trinity III at $d = p - 1$ and $H_{p - 1 - j} \equiv H_j \pmod{p}$ (for $1 \le j \le M$, while at $j = 0$ we have $H_0 - H_{p-1} \equiv 0 \pmod{p}$), every term in $G_{p-1} = \sum_{j=0}^{M} T(p - 1, j)(H_j - H_{p - 1 - j})$ vanishes modulo $p$, so $G_{p-1} \equiv 0 \pmod{p}$.
+\end{proof}
+
+\subsection{Proof of Theorem 1.1(3) (Alternating Reciprocal Sum Modulo \texorpdfstring{$p$}{p})}
+
+\begin{proof}[{Proof of Theorem 1.1(3)}]
+For $p = 2$, the left-hand side is $(-1)^1 a(1)/1 = 7$ and the right-hand side is $-3(4 - 2)/2 = -3$, with $7 - (-3) = 10$ divisible by $2$. For $p = 3$, the left-hand side is $7 + a(2)/2 = 7 + 1/2 = 15/2$ and the right-hand side is $-3(8 - 2)/3 = -6$, with $15/2 - (-6) = 27/2$ and $v_3(27/2) = 3 \ge 1$.
+
+Now let $p > 3$ be prime. Substitute Lemma 3.1 (with $D = 3(p - 1)$) into $\sum_{k=1}^{p-1} (-1)^k a(k)/k$ and interchange the order of summation:
+\[
+\sum_{k=1}^{p-1} \frac{(-1)^k a(k)}{k} = \sum_{d=1}^{3(p-1)} (-2)^d \sum_{j=0}^{\lfloor d/3 \rfloor} \binom{2j}{j}\binom{3j}{j}\binom{d}{3j} (-3)^{d - 3j} \sum_{k=1}^{p-1} \frac{1}{k}\binom{k+j}{d}
+\]
+(the term $d = 0$ contributes $\sum_{k=1}^{p-1} 1/k = H_{p-1} \equiv 0 \pmod{p}$). Fix $d \ge 1$ and $0 \le j \le \lfloor d/3 \rfloor$, and evaluate $I(d, j) = \sum_{k=1}^{p-1} \frac{1}{k}\binom{k+j}{d}$ using Vandermonde's expansion $\binom{k+j}{d} = \sum_{s=0}^{j} \binom{j}{s}\binom{k}{d-s}$. Since $s \le j \le d/3 < d$ (for $d \ge 1$), we have $d - s \ge 1$, so $\frac{1}{k}\binom{k}{d-s} = \frac{1}{d-s}\binom{k-1}{d-s-1}$, and summing over $1 \le k \le p - 1$ by the hockey-stick identity yields
+\[
+I(d, j) = \sum_{s=0}^{j} \binom{j}{s} \frac{1}{d - s} \binom{p - 1}{d - s}.
+\]
+
+We analyze the three ranges of $d$ modulo $p$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item \emph{Range $1 \le d \le p - 1$.} For every $0 \le s \le j$, we have $1 \le d - s \le p - 1$, so $\binom{p-1}{d-s} \equiv (-1)^{d-s} \pmod{p}$ and $I(d, j) \equiv (-1)^d \sum_{s=0}^{j} \frac{(-1)^s \binom{j}{s}}{d - s} = \frac{(-1)^{d-j}}{d \binom{d-1}{j}} = \frac{(-1)^{d-j}}{(d - j)\binom{d}{j}} \pmod{p}$ (when $j < d$, which holds since $3j \le d$ and $d \ge 1$). Multiplying by $\binom{2j}{j}\binom{3j}{j}\binom{d}{3j}(-3)^{d-3j} = \binom{d}{j} T(d, j) (-1)^{d-3j}$ cancels $\binom{d}{j}$ and $(-1)^{2d - 4j} = 1$, and Trinity II (Proposition 3.2(2)) gives
+\[
+\sum_{j=0}^{\lfloor d/3 \rfloor} \frac{T(d, j)}{d - j} = \frac{3}{2d}\binom{2d}{d}.
+\]
+Since $p \mid \binom{2d}{d}$ for $N < d \le p - 1$, only $1 \le d \le N$ survives modulo $p$. For $1 \le d \le N$, $\binom{2d}{d} \equiv (-4)^d \binom{N}{d} \pmod{p}$, and $(-2)^d \cdot \frac{3}{2d} (-4)^d \binom{N}{d} = \frac{3}{2} \cdot \frac{8^d \binom{N}{d}}{d}$. By Euler's binomial harmonic identity $\sum_{d=1}^{N} x^d \binom{N}{d}/d = \sum_{m=1}^{N} \frac{(1 + x)^m - 1}{m}$ applied at $x = 8$ ($1 + x = 9 = 3^2$),
+\[
+\frac{3}{2} \sum_{d=1}^{N} \frac{8^d \binom{N}{d}}{d} = \frac{3}{2}\left(\sum_{m=1}^{N} \frac{9^m}{m} - H_N\right) = 3 \sum_{m=1}^{N} \frac{3^{2m}}{2m} - \frac{3}{2} H_N.
+\]
+Now $\sum_{m=1}^{N} \frac{3^{2m}}{2m} = \frac{1}{2}\bigl(\fl_1(3) + \fl_1(-3)\bigr)$, where by Granville's Fermat-quotient identity $\sum_{r=1}^{p-1} (1 - x)^r / r \equiv -\frac{x^p + (1 - x)^p - 1}{p} \pmod{p}$ we have $\fl_1(3) \equiv 2 q_p(2) - 3 q_p(3) \pmod{p}$ (at $x = -2$) and $\fl_1(-3) \equiv -8 q_p(2) + 3 q_p(3) \pmod{p}$ (at $x = 4$). Hence $\frac{1}{2}(\fl_1(3) + \fl_1(-3)) \equiv -3 q_p(2) \pmod{p}$, and with $H_N \equiv -2 q_p(2) \pmod{p}$ the total contribution of $1 \le d \le p - 1$ is
+\[
+3(-3 q_p(2)) - \frac{3}{2}(-2 q_p(2)) = -9 q_p(2) + 3 q_p(2) = -6 q_p(2) \pmod{p}.
+\]
+
+\item \emph{Range $p \le d \le p + N - 1$.} Write $d = p + u$ with $0 \le u \le N - 1$. In $I(d, j) = \sum_{s=0}^{j} \binom{j}{s} \frac{\binom{p-1}{d-s}}{d-s}$, every term with $d - s \ge p$ (i.e., $s \le u$) vanishes because $\binom{p-1}{d-s} = 0$, and every term with $s \ge u + 1$ has $1 \le d - s \le p - 1$, so its denominator is coprime to $p$; thus $I(d, j) \in \mathbb{Z}_{(p)}$ whenever $j \ge u + 1$ (and $I(d, j) = 0$ for $j \le u$). Meanwhile, for $j \ge u + 1$ and $3j \le d = p + u$, if $j \le N$ then $3j \le p - 1 + j$ and we inspect $v_p\bigl(\binom{2j}{j}\binom{3j}{j}\binom{d}{3j}\bigr)$: since $d = p + u \ge p$, by Lucas's theorem $\binom{p+u}{3j} \equiv 0 \pmod{p}$ whenever $3j < p$ and $3j > u$ (which holds for $u + 1 \le j \le M$, as $3j \ge 3u + 3 > u$ and $3j \le 3M < p$); when $M < j \le N$, we have $p < 3j < 2p$ (since $3N = \frac{3}{2}(p - 1) < 2p$) and $j < p$, $2j < p$, so $p \mid \binom{3j}{j}$; and $j > N$ is impossible since $3(N + 1) = \frac{3}{2}(p + 1) > p + N - 1$. Thus every summand with $p \le d \le p + N - 1$ vanishes modulo $p$.
+
+\item \emph{Range $d \ge p + N$.} For $s \le j \le d/3$, if $\binom{p-1}{d-s} \ne 0$ then $d - s \le p - 1$, so $j \ge s \ge d - (p - 1) \ge N + 1$, whence $d \ge 3j \ge 3(N + 1)$ and $d - j \ge 2(N + 1) = p + 1 > p - 1$, contradicting $d - s \le p - 1$. Thus $I(d, j) = 0$ identically for all $d \ge p + N$.
+
+\end{enumerate}
+Combining the three ranges gives $\sum_{k=1}^{p-1} (-1)^k a(k)/k \equiv -6 q_p(2) = -3(2^p - 2)/p \pmod{p}$, proving Theorem 1.1(3).
+\end{proof}
+
+
+\section{Finite Polylogarithms and Double Harmonic Sums over \texorpdfstring{$\mathbb{F}_p[\alpha]/(\alpha^2 + 3)$}{Fp[alpha]/(alpha\texttwosuperior + 3)}}
+
+From now on, let $p > 3$ be prime, set $N = (p - 1)/2$ and $M = \lfloor p/3 \rfloor$, and let $R_p = \mathbb{F}_p[\alpha]/(\alpha^2 + 3)$ be the commutative $\mathbb{F}_p$-algebra of pairs $(a, b) = a + b\alpha$ ($a, b \in \mathbb{F}_p$) with multiplication $(a + b\alpha)(c + d\alpha) = (ac - 3bd) + (ad + bc)\alpha$, conjugation $\overline{a + b\alpha} = a - b\alpha$, and norm $\mathcal{N}(a + b\alpha) = a^2 + 3b^2$. An element $z \in R_p$ is a unit if and only if $\mathcal{N}(z) \ne 0$, with inverse $z^{-1} = \mathcal{N}(z)^{-1}\overline{z}$. Since $\binom{p}{k} = 0$ in $\mathbb{F}_p$ for $1 \le k \le p - 1$ and $(-3)^N = (\frac{-3}{p}) = (\frac{p}{3})$ in $\mathbb{F}_p$, the Frobenius endomorphism acts uniformly (whether $R_p$ is a field or $\mathbb{F}_p \times \mathbb{F}_p$) by
+\[
+(a + b\alpha)^p = a + j_3 b\alpha, \qquad j_3 := \left(\frac{p}{3}\right) \in \{\pm 1\} \subset \mathbb{F}_p.
+\]
+Thus $z^p = z$ when $j_3 = 1$, and $z^p = \overline{z}$ when $j_3 = -1$; in particular $\alpha^p = j_3 \alpha$. Define the primitive sixth roots of unity $\omega_6 = \frac{1}{2} + \frac{1}{2}\alpha$ and $\bar{\omega}_6 = \frac{1}{2} - \frac{1}{2}\alpha$, satisfying $\omega_6 + \bar{\omega}_6 = 1$, $\omega_6 \bar{\omega}_6 = 1$, $\omega_6^2 = \omega_6 - 1 = -\bar{\omega}_6$, $\omega_6^3 = -1$, $\omega_6^p + \bar{\omega}_6^p = 1$, $\omega_6^p \bar{\omega}_6^p = 1$, and $(1 + \omega_6^p)(1 + \bar{\omega}_6^p) = 3$. Also note $\alpha^2 = -3$, $\mathcal{N}(\alpha) = 3 \ne 0$, $\alpha^{-1} = -\frac{1}{3}\alpha$, and $1 - \alpha = 2\bar{\omega}_6$, $1 + \alpha = 2\omega_6$.
+
+Following Mattarei and Tauraso \cite{MT13}, define on $R_p$ the finite first- and second-order polylogarithms and the finite double harmonic sum:
+\[
+\fl_1(x) = \sum_{k=1}^{p-1} \frac{x^k}{k}, \qquad \fl_2(x) = \sum_{k=1}^{p-1} \frac{x^k}{k^2}, \qquad \mathcal{H}_p(x, y) = \sum_{m=1}^{p-1} \frac{x^m}{m} \sum_{j=1}^{m-1} \frac{y^j}{j}.
+\]
+
+\begin{proposition}[{Functional equations of $\fl_1$, $\fl_2$, and $\mathcal{H}_p$ in $R_p$; cf. \cite{MT13}}]
+For every prime $p > 3$ and all $x, y \in R_p$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item (Inversion and reflection.) $\fl_1(1) = \fl_2(1) = 0$; if $x \in R_p^{\times}$, then $\fl_1(x^{-1}) = -x^{-p}\fl_1(x)$ and $\fl_2(x^{-1}) = x^{-p}\fl_2(x)$ (as $p$ is odd, replacing $k$ by $p - k$); $\fl_1(1 - x) = \fl_1(x)$; and $\fl_2(x) = \fl_2(1 - x) + x^p \fl_2(1 - x^{-1})$ for $x \in R_p^{\times}$ (three-term relation).
+\item (Distribution and $\fl_1^2$ relation.) $\fl_1(x^2) = (1 + x^p)\fl_1(x) + (1 - x^p)\fl_1(-x)$, $\fl_2(x^2) = 2(1 + x^p)\fl_2(x) + 2(1 - x^p)\fl_2(-x)$, and for $x \in R_p^{\times}$,
+\[
+\fl_1(x)^2 = -2 x^p \fl_2(x) - 2(1 - x)^p \fl_2(1 - x).
+\]
+\item (Evaluation of $\mathcal{H}_p(x, y)$.) For all $x, y \in R_p$ with $y, y - 1 \in R_p^{\times}$,
+\[
+\mathcal{H}_p(x, y) = -y^p\bigl(\fl_2(1 - y^{-1}) + \fl_2(1 - x)\bigr) + \fl_1(x)\fl_1(y) + (y - 1)^p \fl_2\left(\frac{y(1 - x)}{y - 1}\right)
+\]
+(where $(y - 1)^p = -(1 - y)^p$ since $p$ is odd; more generally, for $y - 1 \in R_p^{\times}$ one may replace $-y^p\fl_2(1 - y^{-1})$ by $\fl_2(1 - y) - \fl_2(y)$, while $\mathcal{H}_p(x, 1) = -\fl_2(1 - x)$ and $\mathcal{H}_p(1, y) = \fl_2(1 - y) - \fl_2(y)$ for all $x, y \in R_p$).
+\item (Shuffle--Spence relation for $\fl_2$.) Applying (3) to both terms of the shuffle identity $\mathcal{H}_p(x, y) + \mathcal{H}_p(y, x) = \fl_1(x)\fl_1(y) - \fl_2(xy)$ yields, for all $x, y \in R_p$ with $x, y, x - 1, y - 1 \in R_p^{\times}$,
+\begin{multline*}
+\fl_2(xy) = -\fl_1(x)\fl_1(y) + x^p\bigl(\fl_2(1 - x^{-1}) + \fl_2(1 - y)\bigr) + y^p\bigl(\fl_2(1 - y^{-1}) + \fl_2(1 - x)\bigr) \\
+- (x - 1)^p \fl_2\left(\frac{x(1 - y)}{x - 1}\right) - (y - 1)^p \fl_2\left(\frac{y(1 - x)}{y - 1}\right).
+\end{multline*}
+
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+All four identities reduce to formal polynomial identities in $R_p[T]$ via $L_1(T) = \sum_{k=1}^{p-1} T^k / k$ and $L_2(T) = \sum_{k=1}^{p-1} T^k / k^2$, whose formal derivatives satisfy $T L_2'(T) = L_1(T)$ and $(1 - T) L_1'(T) = 1 - T^{p-1}$. Using $(1 - T)^p = 1 - T^p$, the derivative of $L_1(1 - T) - L_1(T)$ is $-\frac{1 - (1-T)^{p-1}}{T} - \frac{1 - T^{p-1}}{1 - T} = -\frac{1 - T - (1 - T^p)}{T(1 - T)} - \frac{1 - T^{p-1}}{1 - T} = 0$, proving $L_1(1 - T) = L_1(T)$ since $L_1(1) = H_{p-1} = 0$ in $\mathbb{F}_p$. Similarly, the formal derivative of $L_2(T) - L_2(1 - T) - T^p L_2(1 - T^{-1})$ (with $(T^p)' = 0$ in $\mathbb{F}_p$) is $\frac{L_1(T)}{T} + \frac{L_1(1 - T)}{1 - T} - T^{p-2} \frac{L_1(1 - T^{-1})}{1 - T^{-1}} = \bigl[\frac{1}{T} + \frac{1}{1 - T} + \frac{1}{T(T - 1)}\bigr] L_1(T) = 0$ upon substituting $L_1(1 - T) = L_1(T)$ and $L_1(1 - T^{-1}) = L_1(T^{-1}) = -T^{-p} L_1(T)$, and vanishing at $T = 1$ gives the three-term relation. In (2), splitting $1 \le k \le p - 1$ into $k \le N$ and $k > N$ (matching degrees $2k$ and $2k - p$) yields the distribution formulas, and differentiating $L_1(T)^2 + 2 T^p L_2(T) + 2(1 - T)^p L_2(1 - T)$ yields $2 L_1(T)\bigl[\frac{1 - T^{p-1}}{1 - T} + T^{p-1} - \frac{(1 - T)^p}{1 - T}\bigr] = 0$, proving the $\fl_1^2$ relation since the constant term vanishes at $T = 1$. In (3), differentiating $\mathcal{H}_p(T, y)$ in $T$ via $\sum_{m=j+1}^{p-1} T^{m-1} = \frac{T^j - T^{p-1}}{1 - T}$ gives $\frac{L_1(Ty) - T^{p-1} L_1(y)}{1 - T}$, which vanishes at $T = 0$ and integrates (using the three-term relation when $y \in R_p^{\times}$) to (3); in particular $\mathcal{H}_p(x, 1) = -\sum_{m=1}^{p-1} H_{m-1} x^m / m = -\fl_2(1 - x)$ and $\mathcal{H}_p(1, y) = \fl_2(1 - y) - \fl_2(y)$. Partitioning pairs $(m, j) \in \{1, \dots, p - 1\}^2$ into $j < m$, $m < j$, and $m = j$ gives $\mathcal{H}_p(x, y) + \mathcal{H}_p(y, x) = \fl_1(x)\fl_1(y) - \fl_2(xy)$, and applying (3) to both summands yields (4).
+\end{proof}
+
+Lifting $R_p$ to $\mathbb{Q}[\alpha]/(\alpha^2 + 3)$ and applying Granville's congruence $\fl_1(1 - \bar{z}) = -\pi_p\bigl((z^p + (1 - z)^p - 1)/p\bigr)$ for $p$-integral elements $z \in \mathbb{Z}_{(p)}[\alpha]$ immediately determines all required values of $\fl_1$ and $\fl_2$. Write $q_2 = \pi_p(q_p(2))$, $q_3 = \pi_p(q_p(3))$, $h_M = \pi_p(H_M^{(2)})$, and $\ell_{2,3} = \fl_2(3) \in \mathbb{F}_p$ (identifying $\mathbb{F}_p$ with $\mathbb{F}_p \cdot 1 \subset R_p$).
+
+\begin{proposition}[{Explicit values of $\fl_1$ and $\fl_2$ in $R_p$}]
+For every prime $p > 3$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item (Values of $\fl_1$.)
+\[
+\fl_1(-1) = \fl_1(2) = -2 q_2, \qquad \fl_1(3) = 2 q_2 - 3 q_3, \qquad \fl_1(-3) = -8 q_2 + 3 q_3,
+\]
+\[
+\fl_1(3^{-1}) = -\frac{2}{3} q_2 + q_3, \qquad \fl_1(-3^{-1}) = -\frac{8}{3} q_2 + q_3, \qquad \fl_1(\omega_6) = \fl_1(\bar{\omega}_6) = 0,
+\]
+\[
+\fl_1(-\omega_6) = -\frac{1}{2} q_3 (1 + \omega_6^p), \qquad \fl_1(-\bar{\omega}_6) = -\frac{1}{2} q_3 (1 + \bar{\omega}_6^p),
+\]
+\[
+\fl_1(\alpha) = -q_2 + j_3\left(q_2 - \frac{1}{2} q_3\right)\alpha, \qquad \fl_1(-\alpha) = -q_2 - j_3\left(q_2 - \frac{1}{2} q_3\right)\alpha,
+\]
+\[
+\fl_1(\alpha^{-1}) + \fl_1(-\alpha^{-1}) = -2 q_2 + q_3.
+\]
+Indeed, $-\alpha^{-p}\fl_1(\alpha) - (-\alpha)^{-p}\fl_1(-\alpha) = \frac{1}{3} j_3 \alpha \bigl(\fl_1(\alpha) - \fl_1(-\alpha)\bigr) = \frac{2}{3} j_3^2 (-3)\bigl(q_2 - \frac{1}{2} q_3\bigr) = -2 q_2 + q_3$.
+
+\item (Real and cyclotomic values of $\fl_2$.)
+\[
+\fl_2(-1) = 0, \qquad \fl_2(2) = -q_2^2, \qquad \fl_2(-2) = \frac{3}{2}\ell_{2,3} + q_2^2 - 3 q_2 q_3 + \frac{9}{4} q_3^2,
+\]
+\[
+\fl_2(4) = -3\ell_{2,3} - 8 q_2^2 + 6 q_2 q_3 - \frac{9}{2} q_3^2, \qquad \fl_2(-3) = -4\ell_{2,3} - \frac{9}{2} q_3^2,
+\]
+\begin{gather*}
+\fl_2(-\omega_6) = \frac{1}{6} h_M - \frac{1}{6} j_3 h_M \alpha, \qquad \fl_2(-\bar{\omega}_6) = \frac{1}{6} h_M + \frac{1}{6} j_3 h_M \alpha, \\
+\fl_2(\omega_6) + \fl_2(\bar{\omega}_6) = \frac{1}{2} h_M,
+\end{gather*}
+\[
+\fl_2(1 + \omega_6) = \left(\frac{1}{6} h_M - \frac{3}{16} q_3^2\right) + j_3\left(-\frac{1}{18} h_M - \frac{1}{16} q_3^2\right)\alpha, \quad \fl_2(1 + \bar{\omega}_6) = \overline{\fl_2(1 + \omega_6)},
+\]
+\[
+\fl_2(2\omega_6) + \fl_2(2\bar{\omega}_6) = \frac{5}{6} h_M - q_2^2.
+\]
+
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+In (1), the real values follow from $-\frac{z^p + (1-z)^p - 1}{p}$ at $z = 2, -1, -2, 4$ together with inversion $\fl_1(3^{-1}) = -3^{-1}\fl_1(3) = -\frac{2}{3} q_2 + q_3$ and $\fl_1(-3^{-1}) = 3^{-1}\fl_1(-3) = -\frac{8}{3} q_2 + q_3$, while $\fl_1(\alpha^{-1}) + \fl_1(-\alpha^{-1}) = \sum_{m=1}^{N} \frac{(-3^{-1})^m}{m} = \pi_p(s_N(-1/3)) = -2 q_2 + q_3$. For $\omega_6$, since $1 - \omega_6 = \bar{\omega}_6$ and $\omega_6^p + \bar{\omega}_6^p = 1$ holds identically modulo $p^2$ (as $\omega_6^6 = 1$ implies $\omega_6^p \in \{\omega_6, \bar{\omega}_6\}$ in $\mathbb{Q}(\sqrt{-3})$), the Granville quotient vanishes, giving $\fl_1(\omega_6) = \fl_1(\bar{\omega}_6) = 0$. For $-\omega_6$, $1 - (-\omega_6) = 1 + \omega_6$ satisfies $(1 + \omega_6)^2 = 3\omega_6$, so $(1 + \omega_6)^p = 3^{(p-1)/2} (1 + \omega_6)\omega_6^{(p-1)/2} = (1 + \frac{p}{2} q_3)(1 + \omega_6^p) \pmod{p^2}$, giving $\fl_1(-\omega_6) = -\frac{1}{2} q_3(1 + \omega_6^p)$. For $\alpha$, $1 - \alpha = 2\bar{\omega}_6$, so $(1 - \alpha)^p = 2^p \bar{\omega}_6^p = 2(1 + p q_2)\bar{\omega}_6^p$ while $\alpha^p = (-3)^N \alpha \equiv j_3(1 + \frac{p}{2} q_3)\alpha \pmod{p^2}$, and using $2\bar{\omega}_6^p + j_3 \alpha = 1$ gives $\fl_1(\alpha) = -q_2 + j_3(q_2 - \frac{1}{2} q_3)\alpha$.
+
+In (2): inversion at $x = -1$ gives $2\fl_2(-1) = 0$, so $\fl_2(-1) = 0$. Applying Proposition 5.1(2) successively at $x = -1$ (using $1 - (-1) = 2$), at $x = 3$ (giving $\fl_2(-2)$ from $\fl_1(3)^2$), in $\fl_2(4) = 6\fl_2(2) - 2\fl_2(-2)$, and at $x = -3$ (using $1 - (-3) = 4$ and $\fl_1(-3)^2 = (-8q_2 + 3q_3)^2$, where both $q_2^2$ and $q_2 q_3$ cancel completely) yields $\fl_2(2), \fl_2(-2), \fl_2(4), \fl_2(-3)$. Next, $-\omega_6$ and $-\bar{\omega}_6$ are the primitive cube roots of unity, so $1 + (-\omega_6)^k + (-\bar{\omega}_6)^k = 3$ if $3 \mid k$ and $0$ otherwise; summing $k^{-2}$ over $1 \le k \le p - 1$ gives $\fl_2(-\omega_6) + \fl_2(-\bar{\omega}_6) = \frac{1}{3} h_M$, and combining with inversion $\fl_2(-\bar{\omega}_6) = (-\omega_6)^{-p}\fl_2(-\omega_6) = -\bar{\omega}_6^p \fl_2(-\omega_6)$ determines $\mathrm{Im}\,\fl_2(-\omega_6) = -\frac{1}{6} j_3 h_M$. The distribution relation $\fl_2(\omega_6^2) = 2(1 + \omega_6^p)\fl_2(\omega_6) + 2(1 - \omega_6^p)\fl_2(-\omega_6)$ (with $\omega_6^2 = -\bar{\omega}_6$) summed with its conjugate, together with $\omega_6^p \fl_2(\omega_6) + \bar{\omega}_6^p \fl_2(\bar{\omega}_6) = 0$ from $\fl_1(\omega_6)^2 = 0$, yields $\fl_2(\omega_6) + \fl_2(\bar{\omega}_6) = \frac{1}{2} h_M$. Then Proposition 5.1(2) at $x = -\omega_6$ multiplied by $(1 + \bar{\omega}_6^p)$ (using $(1 + \omega_6^p)(1 + \bar{\omega}_6^p) = 3$) gives $6\fl_2(1 + \omega_6) = 2(1 + \omega_6^p)\fl_2(-\omega_6) - \frac{3}{4} q_3^2 (1 + \omega_6^p)$, giving $\fl_2(1 + \omega_6)$ and its conjugate $\fl_2(1 + \bar{\omega}_6)$. Finally, applying Proposition 5.1(4) at $(x, y) = (2, \omega_6)$ and $(2, \bar{\omega}_6)$ and adding via $1 - 2^{-1} = 2^{-1}$, $\fl_1(\omega_6) = 0$, and $\omega_6^p + \bar{\omega}_6^p = 1$ gives $\fl_2(2\omega_6) + \fl_2(2\bar{\omega}_6) = (\fl_2(\omega_6) + \fl_2(\bar{\omega}_6)) + (\fl_2(-\omega_6) + \fl_2(-\bar{\omega}_6)) + \fl_2(2) = \frac{1}{2} h_M + \frac{1}{3} h_M - q_2^2 = \frac{5}{6} h_M - q_2^2$.
+\end{proof}
+
+
+\section{Modulo-\texorpdfstring{$p^2$}{p\texttwosuperior} Half-Sums and the Double Harmonic Evaluations}
+
+For any $n \ge 0$ and $z \in \mathbb{Q}$, define the truncated polylogarithmic sums
+\[
+s_n(z) = \sum_{m=1}^{n} \frac{z^m}{m}, \qquad \ell_n(z) = \sum_{m=1}^{n} \frac{z^m}{m^2}, \qquad S_p(z) = \sum_{k=1}^{p-1} \frac{z^k}{k}.
+\]
+
+\begin{proposition}[{Granville's congruence modulo $p^2$}]
+For every prime $p > 3$ and $z, w \in \mathbb{Z}_{(p)}$ satisfying $\pi_p(w) = \fl_2(1 + \pi_p(z))$,
+\[
+S_p(-z) \equiv -\frac{(1 + z)^p - z^p - 1}{p} - p w \pmod{p^2}.
+\]
+In particular, taking $z = 2$ (where $-(3^p - 2^p - 1)/p = 2 q_p(2) - 3 q_p(3)$) and $z = 3$ (where $-(4^p - 3^p - 1)/p = -8 q_p(2) + 3 q_p(3) - 4 p q_p(2)^2$ and $\fl_2(4) = -3\ell_{2,3} - 8 q_2^2 + 6 q_2 q_3 - \frac{9}{2} q_3^2$ by Proposition 5.2(2)), one obtains
+\[
+S_p(-2) \equiv 2 q_p(2) - 3 q_p(3) - p \ell_{2,3}^{\mathbb{Q}} \pmod{p^2},
+\]
+\[
+S_p(-3) \equiv -8 q_p(2) + 3 q_p(3) + p\left(3\ell_{2,3}^{\mathbb{Q}} + 4 q_p(2)^2 - 6 q_p(2) q_p(3) + \frac{9}{2} q_p(3)^2\right) \pmod{p^2},
+\]
+where $\ell_{2,3}^{\mathbb{Q}} \in \mathbb{Z}_{(p)}$ is any fixed lift of $\ell_{2,3} = \fl_2(3)$.
+
+\end{proposition}
+\begin{proof}
+Expanding $(1 + z)^p = 1 + z^p + p \sum_{k=1}^{p-1} \frac{1}{p}\binom{p}{k} z^k$ via $\frac{1}{p}\binom{p}{k} \equiv \frac{(-1)^{k-1}}{k}(1 - p H_{k-1}) \pmod{p^2}$ yields $\frac{(1+z)^p - z^p - 1}{p} \equiv -S_p(-z) + p \sum_{k=1}^{p-1} \frac{(-z)^k H_{k-1}}{k} \pmod{p^2}$. Since $\frac{d}{dT} L_2(1 - T) = -\frac{L_1(1 - T)}{1 - T} = -\frac{L_1(T)}{1 - T} = -\sum_{k=1}^{p-1} H_{k-1} T^{k-1}$ in $\mathbb{F}_p[T]$, we have $\sum_{k=1}^{p-1} \frac{(-\bar{z})^k H_{k-1}}{k} = -\fl_2(1 + \bar{z}) = -\pi_p(w)$, and rearranging gives the congruence.
+\end{proof}
+
+\begin{theorem}[{Modulo-$p^2$ half-sums at $-3$ and $-1/3$, and the $\ell_N(-3), \ell_N(-1/3)$ evaluation}]
+For every prime $p > 3$, with $N = (p - 1)/2$ and $M = \lfloor p/3 \rfloor$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $s_N(-3) \equiv -2 q_p(2) + p\,q_p(2)^2 - \frac{5}{6} p\,H_M^{(2)} \pmod{p^2}$.
+\item $s_N(-3) - s_N(-1/3) \equiv -q_p(3) + \frac{1}{2} p\,q_p(3)^2 - \frac{5}{9} p\,H_M^{(2)} \pmod{p^2}$.
+\item $\pi_p\bigl(\ell_N(-1/3)\bigr) = \ell_{2,3} + q_3^2 + \frac{5}{9} h_M$ and $\pi_p\bigl(\ell_N(-3)\bigr) = -\ell_{2,3} - \frac{3}{2} q_3^2 + \frac{5}{3} h_M$, so in particular
+\[
+\pi_p\bigl(\ell_N(-3) - \ell_N(-1/3)\bigr) = -2\ell_{2,3} - \frac{5}{2} q_3^2 + \frac{10}{9} h_M.
+\]
+\item In $R_p$, $\fl_2(2\bar{\omega}_6) - \fl_2(2\omega_6) = j_3\bigl(\frac{1}{2}\ell_{2,3} + \frac{3}{4} q_3^2 + q_2^2 - q_2 q_3\bigr)\alpha$ and
+\[
+\bar{\omega}_6^p \fl_2(2\omega_6) + \omega_6^p \fl_2(2\bar{\omega}_6) = -\frac{3}{4}\ell_{2,3} + \frac{5}{12} h_M - 2 q_2^2 + \frac{3}{2} q_2 q_3 - \frac{9}{8} q_3^2.
+\]
+
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Lift the binomial expansion of $(1 + \alpha)^p + (1 - \alpha)^p$ to $\mathbb{Q}[\alpha]/(\alpha^2 + 3)$: on one hand $(1 \pm \alpha) = 2\omega_6^{\pm 1}$ gives $(1 + \alpha)^p + (1 - \alpha)^p = 2^p(\omega_6^p + \bar{\omega}_6^p) = 2^p = 2(1 + p q_p(2))$, so $\frac{1}{p}\sum_{k=1}^{N} \binom{p}{2k}(-3)^k = 2 q_p(2)$. On the other hand, expanding $\frac{1}{p}\binom{p}{2k} \equiv -\frac{1}{2k}(1 - p H_{2k-1}) \pmod{p^2}$ gives
+\[
+2 q_p(2) \equiv -\frac{1}{2} s_N(-3) + \frac{p}{2} \sum_{k=1}^{N} \frac{(-3)^k H_{2k-1}}{k} \pmod{p^2}.
+\]
+In $R_p$, $\sum_{k=1}^{N} \frac{(-3)^k H_{2k-1}}{k} = \sum_{r=1}^{p-1} \frac{\alpha^r + (-\alpha)^r}{r} H_{r-1} = -\bigl(\fl_2(1 - \alpha) + \fl_2(1 + \alpha)\bigr) = -\bigl(\fl_2(2\bar{\omega}_6) + \fl_2(2\omega_6)\bigr) = -\frac{5}{6} h_M + q_2^2$ by Proposition 5.2(2) (with the factor $2$ matching $2 q_p(2) = -s_N(-3) + p\bigl(q_p(2)^2 - \frac{5}{6} H_M^{(2)}\bigr)$ since $\frac{1}{p}\sum_{k=1}^{N} 2\binom{p}{2k}(-3)^k = 2 q_p(2)$ yields $s_N(-3) \equiv -2 q_p(2) + p q_p(2)^2 - \frac{5}{6} p H_M^{(2)} \pmod{p^2}$), proving (1).
+
+Repeating the same argument with $1 \pm \alpha^{-1} = \pm 2\alpha^{-1}\omega_6^{\pm 1}$ (expanding $3^p\bigl((1 + \alpha^{-1})^p + (1 - \alpha^{-1})^p - 2\bigr)/p$ in $\mathbb{Q}[\alpha]/(\alpha^2 + 3)$ gives $s_N(-1/3) \equiv -2 q_p(2) + q_p(3) + p\bigl(q_p(2) q_p(3) - \frac{3}{4} q_p(3)^2 - C_r\bigr) \pmod{p^2}$, where $\pi_p(C_r) = \mathrm{Re}\bigl(\fl_2(1 - \alpha^{-1}) + \fl_2(1 + \alpha^{-1})\bigr)$) and expressing $\fl_2(1 \mp \alpha^{-1})$ via the three-term relation at $\pm\alpha^{-1}$ in terms of $\fl_2(\pm\alpha^{-1})$, $\fl_2(1 \mp \alpha) = \fl_2(2\bar{\omega}_6), \fl_2(2\omega_6)$, and $\pi_p(\ell_N(-3)), \pi_p(\ell_N(-1/3))$ gives
+\[
+\pi_p(C_r) = \frac{1}{2}\bigl(\tilde{\ell}_3 + \ell_3\bigr) - \frac{5}{6} h_M - q_2^2 + q_2 q_3,
+\]
+where we abbreviate $\ell_3 = \pi_p(\ell_N(-3))$ and $\tilde{\ell}_3 = \pi_p(\ell_N(-1/3))$. Now split $S_p(-3) = s_N(-3) + \sum_{k=1}^{N} \frac{(-3)^{p-k}}{p - k}$. Since $(-3)^{p-k} = -3(1 + p q_p(3))(-3)^{-k}$ and $(p - k)^{-1} \equiv -k^{-1}(1 + p/k) \pmod{p^2}$, we obtain
+\[
+S_p(-3) \equiv s_N(-3) + 3(1 + p q_p(3)) s_N(-1/3) + 3 p\,\ell_N(-1/3) \pmod{p^2}.
+\]
+Comparing this modulo $p^2$ with Proposition 6.1 for $S_p(-3)$ cancels all $q_2$ and $q_2 q_3$ terms and gives the first linear equation in $\mathbb{F}_p$:
+\[
+\frac{3}{2}\tilde{\ell}_3 - \frac{3}{2}\ell_3 = 3\ell_{2,3} + \frac{15}{4} q_3^2 - \frac{5}{3} h_M, \quad \text{i.e.,} \quad \tilde{\ell}_3 - \ell_3 = 2\ell_{2,3} + \frac{5}{2} q_3^2 - \frac{10}{9} h_M.
+\]
+On the other hand, splitting $\fl_2(-3) = \sum_{k=1}^{N} \frac{(-3)^k}{k^2} + \sum_{k=1}^{N} \frac{(-3)^{p-k}}{(p-k)^2} = \ell_3 - 3\tilde{\ell}_3$ in $\mathbb{F}_p$ and using $\fl_2(-3) = -4\ell_{2,3} - \frac{9}{2} q_3^2$ (Proposition 5.2(2)) gives the second linear equation:
+\[
+\ell_3 - 3\tilde{\ell}_3 = -4\ell_{2,3} - \frac{9}{2} q_3^2.
+\]
+Adding the two equations gives $-2\tilde{\ell}_3 = -2\ell_{2,3} - 2 q_3^2 - \frac{10}{9} h_M$, so $\tilde{\ell}_3 = \ell_{2,3} + q_3^2 + \frac{5}{9} h_M$, and then $\ell_3 = \tilde{\ell}_3 - 2\ell_{2,3} - \frac{5}{2} q_3^2 + \frac{10}{9} h_M = -\ell_{2,3} - \frac{3}{2} q_3^2 + \frac{5}{3} h_M$, proving (3). Substituting $\tilde{\ell}_3 + \ell_3 = -\frac{1}{2} q_3^2 + \frac{20}{9} h_M$ back into $C_r$ yields $\pi_p(C_r) = -\frac{1}{4} q_3^2 + \frac{5}{18} h_M - q_2^2 + q_2 q_3$, hence $s_N(-1/3) \equiv -2 q_p(2) + q_p(3) + p\bigl(q_p(2)^2 - \frac{1}{2} q_p(3)^2 - \frac{5}{18} H_M^{(2)}\bigr) \pmod{p^2}$, and subtracting from (1) gives (2) (as $-\frac{5}{6} + \frac{5}{18} = -\frac{5}{9}$). Finally, solving the three-term relation at $\pm\alpha$ recovers $\fl_2(2\bar{\omega}_6) - \fl_2(2\omega_6)$ and $\bar{\omega}_6^p \fl_2(2\omega_6) + \omega_6^p \fl_2(2\bar{\omega}_6)$, proving (4).
+\end{proof}
+
+Using Proposition 5.1(3), Proposition 5.2, and Theorem 6.2, we evaluate the four double harmonic half-sums that appear after the Pascal transformation. Separate even and odd summation indices via $\frac{1}{2}(x^r + (-x)^r)$ and $\frac{1}{2}(x^r - (-x)^r)$: for $x^2 = \bar{a}$ and $y^2 = \bar{b}$ in $R_p$, the linear combinations $\sum_{\varepsilon_1, \varepsilon_2 \in \{\pm 1\}} \mathcal{H}_p(\varepsilon_1 x, \varepsilon_2 y)$ and $\sum_{\varepsilon_1, \varepsilon_2 \in \{\pm 1\}} \varepsilon_2 \mathcal{H}_p(\varepsilon_1 x, \varepsilon_2 y)$ split cleanly over $1 \le r \le N$ and $p - N \le r \le p - 1$, reducing all four sums to explicit evaluations of $\fl_2$ at $\pm\alpha$, $\pm\alpha^{-1}$, $1 \pm \omega_6$, $2\omega_6$, $2\bar{\omega}_6$, $\frac{1}{2}\omega_6$, $\frac{1}{2}\bar{\omega}_6$, and $1 - \frac{1}{2}\omega_6^{\pm 1}$ (the last two obtained by inversion and three-term reduction from $\fl_2(2\omega_6^{\pm 1})$ and Theorem 6.2(4)).
+
+\begin{proposition}[{Odd-denominator and Euler--Zagier double half-sums modulo $p$}]
+For every prime $p > 3$, with $N = (p - 1)/2$ and $M = \lfloor p/3 \rfloor$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item (Odd-denominator pair $J_+ - J_-$.) Define
+\[
+J_+ = \sum_{m=1}^{N} \frac{(-3)^m}{m} \sum_{j=1}^{m} \frac{(-3)^j}{2j - 1}, \qquad J_- = \sum_{m=1}^{N} \frac{(-3)^m}{m} \sum_{j=1}^{m} \frac{(-1/3)^j}{2j - 1}.
+\]
+Then $J_+ \equiv \left(\frac{p}{3}\right) H_M^{(2)} \pmod{p}$ and $J_- \equiv \frac{1}{3}\left(\frac{p}{3}\right) H_M^{(2)} \pmod{p}$, whence
+\[
+J_+ - J_- \equiv \frac{2}{3}\left(\frac{p}{3}\right) H_M^{(2)} \pmod{p}.
+\]
+\item (Even-denominator triple $U_1, U_3, U_4$.) Define
+\[
+U_1 = \sum_{m=1}^{N} \frac{(-1/3)^m}{m} H_m, \qquad U_3 = \sum_{m=1}^{N} \frac{(-3)^m}{m} s_m\left(\frac{1}{9}\right), \qquad U_4 = \sum_{m=1}^{N} \frac{(-1/3)^m}{m} s_m(9).
+\]
+Their residues in $\mathbb{F}_p$ are:
+\[
+\pi_p(U_1) = \ell_{2,3} + \frac{1}{3} h_M + 2 q_2^2 - 2 q_2 q_3 + \frac{3}{2} q_3^2,
+\]
+\[
+\pi_p(U_3) = -\frac{3}{2}\ell_{2,3} + \frac{1}{18} h_M + 2 q_2^2 + q_2 q_3 - \frac{11}{4} q_3^2,
+\]
+\[
+\pi_p(U_4) = \frac{3}{2}\ell_{2,3} + \frac{3}{2} h_M + 2 q_2^2 - 3 q_2 q_3 + \frac{9}{4} q_3^2.
+\]
+
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (1), take $(x, y) = (\alpha, \alpha)$ for $J_+$ (after multiplying by $\alpha$ to convert $(-3)^j/(2j-1)$ into $\alpha^{2j-1}/(2j-1)$) and $(x, y) = (\alpha, \alpha^{-1})$ for $J_-$. Applying the odd inner-index projection of $\mathcal{H}_p$ splits $1 \le 2m \le p - 1$ into $1 \le m \le N$ and substitutes Proposition 5.1(3); the arguments $\frac{\pm\alpha(1 \mp \alpha)}{\pm\alpha - 1}$ simplify to $1 + \omega_6$, $1 + \bar{\omega}_6$, $2\omega_6$, and $2\bar{\omega}_6$, and every $\ell_{2,3}, q_2^2, q_2 q_3, q_3^2$ term cancels in both $J_+$ and $J_-$, leaving $j_3 h_M$ and $\frac{1}{3} j_3 h_M$.
+
+For (2), apply the even inner-index projection of $\mathcal{H}_p$ to $(x, y) = (\alpha^{-1}, 1)$ for $U_1$, $(x, y) = (\alpha, 3^{-1})$ for $U_3$, and $(x, y) = (\alpha^{-1}, 3)$ for $U_4$. Here the transformed Spence--Kummer arguments are $1 \pm \alpha^{-1}$, $\pm\omega_6$, $\frac{1}{2}\omega_6^{\pm 1}$ (for $U_3$), and $1 - \frac{1}{2}\omega_6^{\pm 1}$ (for $U_4$), together with $-2, 3, 4, -3$. Using $\fl_2(\frac{1}{2}\omega_6) + \fl_2(\frac{1}{2}\bar{\omega}_6) = \frac{1}{2}\bigl(\bar{\omega}_6^p \fl_2(2\omega_6) + \omega_6^p \fl_2(2\bar{\omega}_6)\bigr)$ (by inversion) and the three-term relation for $\fl_2(1 - \frac{1}{2}\omega_6) + \fl_2(1 - \frac{1}{2}\bar{\omega}_6)$, substituting Proposition 5.2 and Theorem 6.2(3)--(4), and collecting rational coefficients in $\mathbb{F}_p$ yields the three displayed formulas.
+\end{proof}
+
+
+\section{Pascal Basis Identities, Formula (B), and Proof of Theorem 1.1(2)}
+
+\subsection{Four Exact Pascal Transform Identities and Formula (B)}
+
+\begin{proposition}[{Pascal identities $(\mathrm{Pe}), (\mathrm{Pb}), (\mathrm{Pc}), (\mathrm{Pd})$}]
+For every integer $n \ge 0$:
+\begin{equation}
+\sum_{k=0}^{n} (-4)^k \binom{n}{k} H_k = (-3)^n \bigl(H_n - s_n(-1/3)\bigr), \tag{Pe}
+\end{equation}
+\begin{equation}
+\sum_{k=0}^{n} (-4)^k \binom{n}{k} s_k(-2) = (-3)^n \bigl(s_n(-3) - s_n(-1/3)\bigr), \tag{Pb}
+\end{equation}
+\begin{equation}
+\sum_{k=0}^{n} (-4)^k \binom{n}{k} \ell_k(-2) = (-3)^n \sum_{m=1}^{n} \frac{(-1/3)^m}{m}\bigl(s_m(9) - H_m\bigr), \tag{Pc}
+\end{equation}
+\begin{equation}\tag{Pd}
+\begin{aligned}
+\sum_{k=0}^{n} (-4)^k \binom{n}{k} H_k s_k(-2) = (-3)^n \sum_{m=1}^{n} \biggl[&\frac{(-3)^m}{m}\bigl(H_m - s_m(1/9)\bigr) - \frac{(-1/3)^m}{m}\bigl(s_m(9) - H_m\bigr) \\
+&+ \frac{s_m(-3) - s_m(-1/3)}{m}\biggr].
+\end{aligned}
+\end{equation}
+
+\end{proposition}
+\begin{proof}
+For any sequence $f : \mathbb{N} \to \mathbb{Q}$, writing $S_n(f) = \sum_{k=0}^{n} (-4)^k \binom{n}{k} f(k)$, Pascal's rule $\binom{n+1}{k+1} = \binom{n}{k} + \binom{n}{k+1}$ gives the universal difference operator
+\[
+S_{n+1}(f) - (-3) S_n(f) = -4 \sum_{k=0}^{n} (-4)^k \binom{n}{k} \bigl(f(k + 1) - f(k)\bigr),
+\]
+and the binomial integral $-4 \sum_{k=0}^{n} (-4)^k \binom{n}{k} \frac{z^{k+1}}{k+1} = \frac{(1 - 4z)^{n+1} - 1}{n + 1}$. We apply this to each of the four choices of $f$ and induct on $n$ (all four vanish at $n = 0$):
+\begin{itemize}[leftmargin=2em]
+\item For $f(k) = H_k$, $f(k + 1) - f(k) = \frac{1}{k+1}$ ($z = 1$, $1 - 4z = -3$) gives $S_{n+1}(f) + 3 S_n(f) = \frac{(-3)^{n+1} - 1}{n + 1} = (-3)^{n+1}\bigl(\frac{1}{n+1} - \frac{(-1/3)^{n+1}}{n+1}\bigr)$, proving $(\mathrm{Pe})$.
+\item For $f(k) = s_k(-2)$, $f(k + 1) - f(k) = \frac{(-2)^{k+1}}{k+1}$ ($z = -2$, $1 - 4z = 9$) gives $S_{n+1}(f) + 3 S_n(f) = \frac{9^{n+1} - 1}{n + 1} = (-3)^{n+1}\bigl(\frac{(-3)^{n+1}}{n+1} - \frac{(-1/3)^{n+1}}{n+1}\bigr)$, proving $(\mathrm{Pb})$.
+\item For $f(k) = \ell_k(-2)$, $f(k + 1) - f(k) = \frac{(-2)^{k+1}}{(k+1)^2}$, and using $\frac{1}{n+1}\sum_{k=0}^{n} (-4)^k \binom{n}{k} \frac{(-2)^{k+1}}{k+1}$ via $\binom{n}{k}\frac{-4}{k+1} = \frac{-4}{n+1}\binom{n+1}{k+1}$ yields $S_{n+1}(f) + 3 S_n(f) = \frac{1}{n+1}\sum_{j=1}^{n+1} \binom{n+1}{j}\frac{8^j}{j} = \frac{s_{n+1}(9) - H_{n+1}}{n+1} = (-3)^{n+1} \cdot \frac{(-1/3)^{n+1}}{n+1}(s_{n+1}(9) - H_{n+1})$, proving $(\mathrm{Pc})$.
+\item For $f(k) = H_k s_k(-2)$, $f(k + 1) - f(k) = H_k \frac{(-2)^{k+1}}{k+1} + \frac{s_k(-2)}{k+1} + \frac{(-2)^{k+1}}{(k+1)^2}$. Applying $(\mathrm{Pe})$ (weighted by $(-2)^{k+1}/(k+1)$, which integrates to $\frac{9^{n+1}(H_{n+1} - s_{n+1}(1/9))}{n+1}$), $(\mathrm{Pb})$ (integrated via $\binom{n+1}{k+1}$ to $\frac{(-3)^{n+1}(s_{n+1}(-3) - s_{n+1}(-1/3))}{n+1}$), and the $(\mathrm{Pc})$ increment $-\frac{s_{n+1}(9) - H_{n+1}}{n+1}$ closes the induction for $(\mathrm{Pd})$. \qedhere
+\end{itemize}
+\end{proof}
+\begin{theorem}[{Formula (B)}]
+For every prime $p > 3$,
+\[
+\sum_{d=0}^{p-2} \frac{(-2)^d}{d + 1} G_d \equiv -\left(\frac{p}{3}\right) H_{\lfloor p/3 \rfloor}^{(2)} \pmod{p}.
+\]
+
+\end{theorem}
+\begin{proof}
+Substitute $G_d = 3 \sum_{k=1}^{d} \binom{2k}{k}(H_k - H_{2k})$ and interchange the order of summation:
+\begin{align*}
+\sum_{d=0}^{p-2} \frac{(-2)^d}{d + 1} G_d &= 3 \sum_{k=1}^{p-2} \binom{2k}{k}(H_k - H_{2k}) \sum_{d=k}^{p-2} \frac{(-2)^d}{d + 1} \\
+&= -\frac{3}{2} \sum_{k=1}^{p-2} \binom{2k}{k}(H_k - H_{2k})\bigl(S_p(-2) - s_k(-2)\bigr).
+\end{align*}
+Split $1 \le k \le p - 2$ into $1 \le k \le N$ and $N + 1 \le k \le p - 2$.
+\begin{itemize}[leftmargin=2em]
+\item For $1 \le k \le N$, $\binom{2k}{k} \equiv (-4)^k \binom{N}{k} \pmod{p}$ and both $H_k, H_{2k}$ are $p$-integral (note $2N = p - 1 < p$). Writing $H_k - H_{2k} = \frac{1}{2} H_k - H_k^{\mathrm{odd}}$ with $H_k^{\mathrm{odd}} = \sum_{j=1}^{k} \frac{1}{2j - 1}$, the Pascal transform of $H_k^{\mathrm{odd}} s_k(-2)$ reduces directly (by the same Pascal difference operator, since $H_{k+1}^{\mathrm{odd}} - H_k^{\mathrm{odd}} = \frac{1}{2k+1}$ integrates via $\sum_{j=0}^{m} \binom{2j}{j}\binom{2(m-j)}{m-j}/(2j+1)$ and $(-4)^k \binom{n}{k}/(2k+1)$) to $(-3)^N (J_+ - J_-)$ modulo $p$, while the $S_p(-2)$ factor multiplies $\frac{1}{3} G_N$.
+\item For $N + 1 \le k \le p - 2$, $p \mid \binom{2k}{k}$, while $H_k \in \mathbb{Z}_{(p)}$ and $H_{2k} = H_{p-1} + \frac{1}{p} + \sum_{u=1}^{2k-p} \frac{1}{p+u}$ has a single pole $\frac{1}{p}$, so $-\binom{2k}{k} H_{2k} \equiv -\frac{1}{p}\binom{2k}{k} \pmod{p}$. Writing $k = N + r$ ($1 \le r \le N - 1$), Lucas/Kummer reduction gives $\frac{1}{p}\binom{2(N + r)}{N + r}$ as an elementary rational multiple of $\binom{2r - 2}{r - 1}/(2r - 1)$, which folds cleanly into the companion $S_p(-2)$ and odd-denominator sums so that all $q_p(2)$, $q_p(3)$, and $q_p(2) q_p(3)$ terms cancel identically.
+
+\end{itemize}
+Combining both ranges with $(-3)^N \equiv (\frac{p}{3}) \pmod{p}$, Theorem 6.2(2) ($s_N(-3) - s_N(-1/3) \equiv -q_p(3) \pmod{p}$), Proposition 4.1(3) ($G_{p-1} \equiv 0 \pmod{p}$), and Proposition 6.3(1) ($J_+ - J_- \equiv \frac{2}{3}(\frac{p}{3}) H_M^{(2)} \pmod{p}$) gives $-\frac{3}{2} \cdot \frac{2}{3} (\frac{p}{3}) H_M^{(2)} = -(\frac{p}{3}) H_M^{(2)} \pmod{p}$.
+\end{proof}
+
+\subsection{Proof of Theorem 1.1(2) (Harmonic-Square Supercongruence Modulo \texorpdfstring{$p$}{p})}
+
+\begin{lemma}
+For every prime $p > 3$ and every integer $0 \le m \le p - 2$,
+\[
+\sum_{k=0}^{p-1} \binom{k}{m} H_k^{(2)} \equiv \frac{(-1)^{m+1}}{m + 1} H_m \pmod{p}.
+\]
+Consequently, for every $0 \le d \le p - 2$ and $0 \le 3j \le d$,
+\[
+\sum_{k=0}^{p-1} \binom{k+j}{d} H_k^{(2)} \equiv \frac{(-1)^{d-j}}{(d + 1)\binom{d}{j}}\bigl(H_j - H_{d-j}\bigr) \pmod{p}.
+\]
+
+\end{lemma}
+\begin{proof}
+By Abel summation with $\sum_{k=0}^{r} \binom{k}{m} = \binom{r+1}{m+1}$ and $H_{r+1}^{(2)} - H_r^{(2)} = (r + 1)^{-2}$,
+\[
+\sum_{k=0}^{p-1} \binom{k}{m} H_k^{(2)} = \binom{p}{m+1} H_{p-1}^{(2)} - \sum_{s=m+1}^{p-1} \frac{1}{s^2}\binom{s}{m+1}.
+\]
+For $0 \le m \le p - 2$, we have $p \mid \binom{p}{m+1}$ and $H_{p-1}^{(2)} \in p\mathbb{Z}_{(p)}$, so the boundary term vanishes modulo $p$, while $\frac{1}{s}\binom{s}{m+1} = \frac{1}{m+1}\binom{s-1}{m}$ transforms the sum into $-\frac{1}{m+1} J_m$ with $J_m = \sum_{s=m+1}^{p-1} \frac{1}{s}\binom{s-1}{m}$. At $m = 0$, $J_0 = H_{p-1} \equiv 0 = (-1)^0 H_0 \pmod{p}$. For $1 \le m \le p - 2$, Pascal's identity $\binom{s-1}{m} = \binom{s}{m} - \binom{s-1}{m-1}$ and $\frac{1}{s}\binom{s}{m} = \frac{1}{m}\binom{s-1}{m-1}$ give $J_m = \frac{1}{m}\sum_{s=m+1}^{p-1}\binom{s-1}{m-1} - J_{m-1} = \frac{1}{m}\binom{p-1}{m} - J_{m-1} \equiv (-1)^m\bigl(\frac{1}{m} + H_{m-1}\bigr) = (-1)^m H_m \pmod{p}$ by induction on $m$. Multiplying by $-\frac{1}{m+1}$ gives the first congruence.
+Substituting $m = d - s$ into $\sum_{s=0}^{j} \binom{j}{s}\binom{k}{d-s}$ and applying the partial-fraction harmonic identity $\sum_{s=0}^{j} (-1)^s \binom{j}{s} \frac{H_{d-s}}{d + 1 - s} = \frac{(-1)^j}{(d + 1)\binom{d}{j}}(H_{d-j} - H_j)$ gives
+\[
+\sum_{k=0}^{p-1} \binom{k+j}{d} H_k^{(2)} \equiv \frac{(-1)^{d-j}}{(d + 1)\binom{d}{j}}\bigl(H_j - H_{d-j}\bigr) \pmod{p}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 1.1(2)}]
+Let $p > 3$ be prime, $N = (p - 1)/2$, $M = \lfloor p/3 \rfloor$. Multiply Lemma 3.1 by $H_k^{(2)}$ and sum over $0 \le k \le p - 1$ (with $D = 3(p - 1)$), splitting $d$ into $0 \le d \le p - 2$, $d = p - 1$, and $d \ge p$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item \emph{High degrees $d \ge p$.} For each $0 \le 3j \le d$: if $j > N$, then $p - 1 + j < d$ (since $d \ge 3j$ and $2j \ge 2(N + 1) = p + 1 > p - 1$), so $\binom{k+j}{d} = 0$ for all $k < p$; if $j \le N$ and $p - 1 + j \ge d$, then $p \le d \le p - 1 + j \le p - 1 + N < \frac{3}{2} p$, so as in Section 4.2 either $3j < p$ (giving $p \mid \binom{d}{3j}$ by Lucas's theorem, as $3j > d - p$) or $p < 3j < 2p$ with $j \le N$ (giving $p \mid \binom{3j}{j}$), while every $H_k^{(2)}$ ($k < p$) is $p$-integral. Hence the entire sum over $d \ge p$ is $0 \pmod{p}$.
+
+\item \emph{Critical degree $d = p - 1$.} Here $0 \le j \le M$. Split $\binom{k+j}{p-1} = \sum_{s=0}^{j} \binom{j}{s}\binom{k}{p-1-s}$: for $s = 0$, $\sum_{k=0}^{p-1} \binom{k}{p-1} H_k^{(2)} = H_{p-1}^{(2)} \equiv 0 \pmod{p}$; for $1 \le s \le j$, Lemma 7.3 applies with $m = p - 1 - s \le p - 2$, giving $\frac{(-1)^{p-s}}{p - s} H_{p-1-s} \equiv \frac{(-1)^s}{s} H_s \pmod{p}$. Summing $\sum_{s=1}^{j} (-1)^s \binom{j}{s} \frac{H_s}{s} = -H_j^{(2)}$ (verified by induction on $j$, since the difference from $j - 1$ to $j$ is $-\frac{1}{j}\sum_{s=1}^{j}(-1)^s\binom{j-1}{s-1} H_s = -\frac{1}{j^2}$) and using $(-2)^{p-1} \equiv 1 \pmod{p}$ and $T(p - 1, j) \equiv (-1)^M w_M(j) = (\frac{p}{3}) w_M(j) \pmod{p}$ gives the $d = p - 1$ contribution:
+\[
+-\left(\frac{p}{3}\right) \sum_{j=0}^{M} w_M(j) H_j^{(2)} = -2\left(\frac{p}{3}\right) \widetilde{H}_M^{(2)} \equiv 3\left(\frac{p}{3}\right) H_M^{(2)} \pmod{p}
+\]
+by Proposition 3.3 ($L_3$) and Proposition 4.1(2) ($2\widetilde{H}_M^{(2)} \equiv -3 H_M^{(2)} \pmod{p}$).
+
+\item \emph{Low degrees $0 \le d \le p - 2$.} By Lemma 7.3 and Trinity III (Proposition 3.2(3)), the $d$-th term is congruent modulo $p$ to $\frac{(-2)^d}{d+1} \sum_{j=0}^{\lfloor d/3 \rfloor} T(d, j)(H_j - H_{d-j}) = \frac{(-2)^d}{d+1} G_d$. Summing over $0 \le d \le p - 2$ and applying Formula (B) (Theorem 7.2) yields $-\left(\frac{p}{3}\right) H_M^{(2)} \pmod{p}$.
+
+\end{enumerate}
+Adding the three contributions and applying Lehmer's congruence $H_M^{(2)} \equiv \frac{1}{2}(\frac{p}{3}) B_{p-2}(\frac{1}{3}) \pmod{p}$ (Proposition 4.1(2)) gives
+\[
+\sum_{k=0}^{p-1} (-1)^k a(k) H_k^{(2)} \equiv \bigl(3 - 1\bigr)\left(\frac{p}{3}\right) H_M^{(2)} = 2\left(\frac{p}{3}\right) H_M^{(2)} \equiv \left(\frac{p}{3}\right)^{2} B_{p-2}\left(\frac{1}{3}\right) = B_{p-2}\left(\frac{1}{3}\right) \pmod{p},
+\]
+proving Theorem 1.1(2).
+\end{proof}
+
+
+\section{The Modulo-\texorpdfstring{$p^3$}{p\textthreesuperior} Supercongruence and the Alternating First Moment}
+
+Fix a prime $p > 3$, and let $N = (p - 1)/2$, $M = \lfloor p/3 \rfloor$, $j_3 = (\frac{p}{3}) \in \{\pm 1\}$, $q_2 = q_p(2)$, and $q_3 = q_p(3)$. From Lemma 3.1 and the shifted hockey-stick identity $\sum_{k=0}^{p-1} \binom{k+j}{d} = \binom{p+j}{d+1}$, set
+\[
+\mathcal{T}(d) = (-2)^d \sum_{j=0}^{\lfloor d/3 \rfloor} \binom{2j}{j}\binom{3j}{j}\binom{d}{3j} (-3)^{d - 3j} \binom{p + j}{d + 1}.
+\]
+For $d \ge p + N$ and $3j \le d$, if $\binom{p+j}{d+1} \ne 0$ then $p + j \ge d + 1 \ge 3j + 1$, so $2j \le p - 1$, i.e., $j \le N$, whence $p + j \le p + N < d + 1$, a contradiction; thus $\mathcal{T}(d) = 0$ for all $d \ge p + N$, and we have the exact three-part decomposition
+\[
+\sum_{k=0}^{p-1} (-1)^k a(k) = \underbrace{\sum_{d=0}^{p-2} \mathcal{T}(d)}_{S_{\mathrm{low}}} + \underbrace{\mathcal{T}(p - 1)}_{S_{\mathrm{mid}}} + \underbrace{\sum_{r=1}^{N} \mathcal{T}(p - 1 + r)}_{S_{\mathrm{high}}}.
+\]
+
+\subsection{The Critical Degree \texorpdfstring{$d = p - 1$}{d = p - 1} Modulo \texorpdfstring{$p^3$}{p\textthreesuperior}}
+
+\begin{proposition}[{Evaluation of $S_{\mathrm{mid}}$ modulo $p^3$}]
+For every prime $p > 3$,
+\[
+S_{\mathrm{mid}} \equiv j_3 + p\,j_3 q_2 + \frac{7}{3} p^2 j_3 H_M^{(2)} \pmod{p^3}.
+\]
+
+\end{proposition}
+\begin{proof}
+At $d = p - 1$, $\lfloor (p - 1)/3 \rfloor = M$ and $(-2)^{p-1} = 2^{p-1} = 1 + p q_2$. For each $0 \le j \le M$, $\binom{p+j}{p} = \prod_{i=1}^{j}\bigl(1 + \frac{p}{i}\bigr) \equiv 1 + p H_j + \frac{p^2}{2}\bigl(H_j^2 - H_j^{(2)}\bigr) \pmod{p^3}$, while $\binom{p-1}{j} = (-1)^j \prod_{i=1}^{j}\bigl(1 - \frac{p}{i}\bigr) \equiv (-1)^j\bigl(1 - p H_j + \frac{p^2}{2}(H_j^2 - H_j^{(2)})\bigr) \pmod{p^3}$, so their product simplifies cleanly to
+\[
+(-1)^j \binom{p-1}{j}\binom{p+j}{p} = \prod_{i=1}^{j}\left(1 - \frac{p^2}{i^2}\right) \equiv 1 - p^2 H_j^{(2)} \pmod{p^3}.
+\]
+Meanwhile, expanding $T(p - 1, j) = \binom{p-1-j}{2j}\binom{2j}{j} 3^{p-1-3j}$ to order $p^2$ by dividing all $3j$ factors $p - r$ ($1 \le r \le 3j$) into $r = 3i$ ($1 \le i \le j$) and $3 \nmid r$ gives
+\begin{multline*}
+T(p - 1, j) \equiv 3^{p-1} j_3 w_M(j)\biggl[1 + \frac{2p}{3}\Delta_j \\
++ p^2\left(\frac{2}{9}\Delta_j^2 + \frac{2}{9}\bigl(H_j^{(2)} - H_{M+j}^{(2)} + H_M^{(2)}\bigr) - \frac{1}{9} H_j^{(2)}\right)\biggr] \pmod{p^3},
+\end{multline*}
+with the exact coefficient of $p^2 H_j^{(2)}$ tracked by multiplying $(1 - p^2 H_j^{(2)})$ into the second-order expansion of $T(p - 1, j)$, where $\Delta_j = H_j - H_{M+j} + H_M$: specifically, writing $\binom{p-1}{j} T(p - 1, j) (-1)^j \binom{p+j}{p} = T(p - 1, j)(1 - p^2 H_j^{(2)})$ and summing over $0 \le j \le M$ via Proposition 3.3 ($L_0 = 1$, $L_1 = 0$, $L_2 = 0$, and $L_3 = 2\widetilde{H}_M^{(2)} \equiv -3 H_M^{(2)} \pmod{p}$), together with $3^{p-1} = 1 + p q_3$ and Proposition 4.1(2) ($\frac{2}{3} H_M \equiv -q_3 + \frac{1}{2} p q_3^2 - \frac{2}{9} p H_M^{(2)} \pmod{p^2}$), all $q_3$ and $q_3^2$ terms cancel completely:
+\begin{multline*}
+(1 + p q_3)\left(1 - p q_3 + p^2 q_3^2 - \frac{2}{9} p^2 H_M^{(2)} + \frac{2}{9} p^2 H_M^{(2)} - \frac{7}{9} p^2 (-3 H_M^{(2)})\right) \\
+\equiv 1 + \frac{7}{3} p^2 H_M^{(2)} \pmod{p^3}
+\end{multline*}
+(indeed, $L_2 = 0$ converts $\frac{2}{9}(H_j - H_{M+j})^2$ into $-\frac{2}{9}(H_j^{(2)} - H_{M+j}^{(2)})$, canceling the $+\frac{2}{9}(H_j^{(2)} - H_{M+j}^{(2)})$ term, while the two surviving single-sum coefficients are $+\frac{2}{9} H_M^{(2)} - \frac{2}{9} H_M^{(2)} = 0$ from $H_M$ and $(-1 + \frac{2}{9}) L_3 = -\frac{7}{9}(-3 H_M^{(2)}) = +\frac{7}{3} H_M^{(2)}$). Multiplying by $j_3(1 + p q_2)$ gives $j_3 + p j_3 q_2 + \frac{7}{3} p^2 j_3 H_M^{(2)} \pmod{p^3}$.
+\end{proof}
+
+\subsection{The High Degrees \texorpdfstring{$d = p - 1 + r$}{d = p - 1 + r} Modulo \texorpdfstring{$p^3$}{p\textthreesuperior}}
+
+\begin{proposition}[{Evaluation of $\mathcal{T}(p - 1 + r)$ modulo $p^3$}]
+For every prime $p > 3$ and every $1 \le r \le N$, with $d = p - 1 + r$,
+\[
+\mathcal{T}(p - 1 + r) \equiv \frac{p (-2)^r}{r}\left[\bigl(j_3 - A_{r-1}\bigr)\left(1 + p q_2 - \frac{p}{r}\right) - \frac{p}{3} G_{r-1}\right] \pmod{p^3}.
+\]
+
+\end{proposition}
+\begin{proof}
+Note $(-2)^{p-1+r} = (1 + p q_2)(-2)^r$. In $\mathcal{T}(d)$, $\binom{p+j}{p+r} = 0$ for $j < r$. For $r \le j \le \lfloor d/3 \rfloor$ (note $j \le N$ since $3j \le p - 1 + N$ gives $j \le N - 1 < p$, and $d - j \le p - 1$), factor
+\[
+\binom{d}{j}\binom{p+j}{d+1} = \frac{p}{r}\binom{p + r - 1}{r - 1}\binom{p - 1}{j - r} \prod_{i=r+1}^{j}\left(1 + \frac{p}{i}\right),
+\]
+carrying an explicit factor of $p$, while modulo $p^2$ the product of the last three factors equals $(-1)^{j-r}\bigl(1 + p(H_r - \frac{1}{r}) - p H_{j-r} + p(H_j - H_r)\bigr) \equiv (-1)^{j-r}\bigl(1 - \frac{p}{r} + p(H_j - H_{d-j})\bigr) \pmod{p^2}$ (since $H_{j-r} \equiv H_{p-1-(j-r)} = H_{d-j} \pmod{p}$). Combined with $(-3)^{d-3j}(-1)^{j-r} = 3^{d-3j}$ (as $d - 3j + j - r = p - 1 - 2j$ is even), this turns the inner sum over $j \ge r$ into $\sum_{j \ge r} T(d, j)\bigl(1 - \frac{p}{r} + p(H_j - H_{d-j})\bigr)$, which by Trinity I and Trinity III (Proposition 3.2(1),(3)) equals
+\[
+A_d\left(1 - \frac{p}{r}\right) + p G_d - \sum_{j < r} T(d, j)\left(1 - \frac{p}{r} + p(H_j - H_{d-j})\right).
+\]
+Now each of the three pieces evaluates cleanly modulo $p^2$:
+\begin{itemize}[leftmargin=2em]
+\item Writing $\delta_u = H_u - H_{2u}$ for $0 \le u \le r - 1 < N$, Wolstenholme's congruence $\binom{2p}{p} = 2\binom{2p-1}{p-1} \equiv 2 \pmod{p^3}$ and the ratio $\frac{\binom{2p+2u}{p+u}}{\binom{2p}{p}\binom{2u}{u}} = \prod_{i=1}^{u}\frac{1 + 2p/(2i-1)}{1 + p/i} \equiv 1 + p\bigl(2(H_{2u} - \frac{1}{2} H_u) - H_u\bigr) = 1 - 2p\delta_u \pmod{p^2}$ yield $\binom{2(p+u)}{p+u} \equiv 2\binom{2u}{u}(1 - 2p\delta_u) \pmod{p^2}$. Summing over $0 \le u \le r - 1$ with Proposition 4.1(3) ($A_{p-1} \equiv j_3 \pmod{p^2}$) gives $A_d = A_{p-1} + \sum_{u=0}^{r-1} \binom{2(p+u)}{p+u} \equiv j_3 + 2 A_{r-1} - \frac{4}{3} p G_{r-1} \pmod{p^2}$.
+\item Since $p H_{p+u} \equiv 1 + p H_u \pmod{p^2}$ and $p H_{2p+2u} \equiv \frac{3}{2} + p H_{2u} \pmod{p^2}$ for $0 \le u < N$ (the range $1 \le j \le 2p + 2u$ contains the two multiples $p$ and $2p$, contributing $1 + \frac{1}{2} = \frac{3}{2}$), we have $p(H_{p+u} - H_{2p+2u}) \equiv -\frac{1}{2} + p\delta_u \pmod{p^2}$. Together with $G_{p-1} \equiv 0 \pmod{p}$, this gives $p G_d \equiv 3 \sum_{u=0}^{r-1} 2\binom{2u}{u}(1 - 2p\delta_u)(-\frac{1}{2} + p\delta_u) \equiv 6\sum_{u=0}^{r-1}\binom{2u}{u}(-\frac{1}{2} + 2p\delta_u) = -3 A_{r-1} + 4 p G_{r-1} \pmod{p^2}$.
+\item For $j < r$, we have $d - j = p + (r - 1 - j) \ge p$, so $p \mid T(d, j)$ (when $3j > r - 1$, $p \mid \binom{p+r-1-j}{2j}$; when $3j \le r - 1$, $\binom{p+r-1-j}{2j} \equiv \binom{r-1-j}{2j} \pmod{p}$ and $p H_{d-j} \equiv 1 + p H_{r-1-j} \pmod{p^2}$), giving $-\sum_{j<r} T(d, j)(1 - \frac{p}{r} + p(H_j - H_{d-j})) \equiv -3p G_{r-1} + \frac{3p}{r} A_{r-1} \pmod{p^2}$ by Trinity I and III at $r - 1$ (since $3^{p-1} \equiv 1 \pmod{p}$ and $3^{p + r - 1 - 3j} \equiv 3 \cdot 3^{r - 1 - 3j} \pmod{p}$, while $1 - p H_{d-j} \equiv -p H_{r-1-j} \pmod{p^2}$).
+
+\end{itemize}
+Adding the three pieces modulo $p^2$:
+\begin{align*}
+&\left(j_3 + 2 A_{r-1} - \frac{4}{3} p G_{r-1}\right)\left(1 - \frac{p}{r}\right) + \bigl(-3 A_{r-1} + 4 p G_{r-1}\bigr) - \left(3 p G_{r-1} - \frac{3p}{r} A_{r-1}\right) \\
+&\quad \equiv (j_3 - A_{r-1})\left(1 - \frac{p}{r}\right) + \left(-\frac{4}{3} + 4 - 3\right) p G_{r-1} \\
+&\quad = (j_3 - A_{r-1})\left(1 - \frac{p}{r}\right) - \frac{1}{3} p G_{r-1} \pmod{p^2}.
+\end{align*}
+Multiplying by $\frac{p(-2)^r}{r}(1 + p q_2)$ proves Proposition 8.2.
+\end{proof}
+
+\subsection{Low-plus-High Assembly and the Grand Cancellation}
+
+\begin{proposition}[{Grand polylogarithmic cancellation}]
+For every prime $p > 3$, let
+\[
+\mathcal{W}_p = -\frac{1}{2} p j_3 S_p(-2) + \frac{1}{3} p^2 j_3 H_M^{(2)} + p\left(\frac{3}{2} + p q_2\right)\Sigma_b - p^2 \Sigma_c + \frac{3}{4} p^2 \Sigma_d,
+\]
+where $\Sigma_b = \sum_{k=0}^{N} (-4)^k \binom{N}{k} s_k(-2)$, $\Sigma_c = \sum_{k=0}^{N} (-4)^k \binom{N}{k} \ell_k(-2)$, and $\Sigma_d = \sum_{k=0}^{N} (-4)^k \binom{N}{k} H_k s_k(-2)$. Then
+\[
+\mathcal{W}_p \equiv -p\,j_3 q_2 - \frac{3}{2} p^2 j_3 H_M^{(2)} \pmod{p^3}.
+\]
+
+\end{proposition}
+\begin{proof}
+Observe first the modulo-$p^2$ evaluation $(-3)^N \equiv j_3\bigl(1 + \frac{p}{2} q_3\bigr) \pmod{p^2}$ (from $3^{p-1} = (-3)^{2N} = 1 + p q_3$ and $(-3)^N \equiv j_3 \pmod{p}$). Substitute each term of $\mathcal{W}_p$ modulo $p^3$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item From Proposition 6.1, $-\frac{1}{2} p j_3 S_p(-2) \equiv p j_3\bigl(-q_2 + \frac{3}{2} q_3\bigr) + \frac{1}{2} p^2 j_3 \ell_{2,3}^{\mathbb{Q}} \pmod{p^3}$.
+\item By Pascal $(\mathrm{Pb})$ (Proposition 7.1) and Theorem 6.2(2), $\Sigma_b = (-3)^N(s_N(-3) - s_N(-1/3)) \equiv j_3(1 + \frac{p}{2} q_3)(-q_3 + \frac{1}{2} p q_3^2 - \frac{5}{9} p H_M^{(2)}) \equiv j_3\bigl(-q_3 - \frac{5}{9} p H_M^{(2)}\bigr) \pmod{p^2}$ (note the $+\frac{1}{2} p q_3^2 - \frac{1}{2} p q_3^2 = 0$ cancellation). Multiplying by $p(\frac{3}{2} + p q_2)$ yields
+\[
+p\left(\frac{3}{2} + p q_2\right)\Sigma_b \equiv -\frac{3}{2} p j_3 q_3 - p^2 j_3 q_2 q_3 - \frac{5}{6} p^2 j_3 H_M^{(2)} \pmod{p^3}.
+\]
+Notice that the entire order-$p$ term of $\mathcal{W}_p$ is already $p j_3(-q_2 + \frac{3}{2} q_3 - \frac{3}{2} q_3) = -p j_3 q_2$, with $q_3$ canceling completely, while the explicit $p^2 j_3 H_M^{(2)}$ terms so far equal $(\frac{1}{3} - \frac{5}{6}) p^2 j_3 H_M^{(2)} = -\frac{1}{2} p^2 j_3 H_M^{(2)}$.
+\item By Pascal $(\mathrm{Pc})$, $-p^2 \Sigma_c \equiv -p^2 j_3 (U_4 - U_1) \pmod{p^3}$.
+\item In Pascal $(\mathrm{Pd})$, apply discrete summation by parts $\sum_{m=1}^{N} \frac{s_m(z)}{m} = H_N s_N(z) + \ell_N(z) - \sum_{m=1}^{N} \frac{z^m}{m} H_m$ to $z = -3$ and $z = -1/3$ and subtract: the $\sum_{m=1}^{N} \frac{(-3)^m}{m} H_m$ term cancels identically against the first term of $(\mathrm{Pd})$, while $+\sum_{m=1}^{N} \frac{(-1/3)^m}{m} H_m = U_1$ combines with the $+U_1$ from the second term of $(\mathrm{Pd})$ to give $2 U_1$. Using $H_N(s_N(-3) - s_N(-1/3)) \equiv (-2 q_2)(-q_3) = 2 q_2 q_3 \pmod{p}$, we obtain
+\[
+\Sigma_d \equiv j_3\Bigl(\bigl(\ell_N(-3) - \ell_N(-1/3)\bigr) + 2 U_1 - U_3 - U_4 + 2 q_2 q_3\Bigr) \pmod{p}.
+\]
+
+\end{enumerate}
+Combining all $p^2 j_3$-terms other than $-\frac{1}{2} p^2 j_3 H_M^{(2)}$, we compute in $\mathbb{F}_p$:
+\[
+\mathcal{C} := \frac{1}{2}\ell_{2,3} + \frac{1}{2} q_2 q_3 + \frac{3}{4}\bigl(\ell_3 - \tilde{\ell}_3\bigr) + \frac{5}{2} u_1 - \frac{3}{4} u_3 - \frac{7}{4} u_4
+\]
+(since $-q_2 q_3 + \frac{3}{4}(2 q_2 q_3) = +\frac{1}{2} q_2 q_3$, $1 + \frac{3}{4}\cdot 2 = \frac{5}{2}$ on $u_1$, and $-1 - \frac{3}{4} = -\frac{7}{4}$ on $u_4$). Substituting Theorem 6.2(3) ($\ell_3 - \tilde{\ell}_3 = -2\ell_{2,3} - \frac{5}{2} q_3^2 + \frac{10}{9} h_M$) and Proposition 6.3(2) ($u_1, u_3, u_4$) gives the exact basis-by-basis sum:
+
+\begin{itemize}[leftmargin=2em]
+\item coefficient of $\ell_{2,3}$: $\frac{1}{2} + \frac{3}{4}(-2) + \frac{5}{2}(1) - \frac{3}{4}\bigl(-\frac{3}{2}\bigr) - \frac{7}{4}\bigl(\frac{3}{2}\bigr) = \frac{4 - 12 + 20 + 9 - 21}{8} = 0$;
+\item coefficient of $q_2^2$: $\frac{5}{2}(2) - \frac{3}{4}(2) - \frac{7}{4}(2) = 5 - \frac{3}{2} - \frac{7}{2} = 0$;
+\item coefficient of $q_2 q_3$: $\frac{1}{2} + \frac{5}{2}(-2) - \frac{3}{4}(1) - \frac{7}{4}(-3) = \frac{2 - 20 - 3 + 21}{4} = 0$;
+\item coefficient of $q_3^2$: $\frac{3}{4}\bigl(-\frac{5}{2}\bigr) + \frac{5}{2}\bigl(\frac{3}{2}\bigr) - \frac{3}{4}\bigl(-\frac{11}{4}\bigr) - \frac{7}{4}\bigl(\frac{9}{4}\bigr) = \frac{-30 + 60 + 33 - 63}{16} = 0$;
+\item coefficient of $h_M$: $\frac{3}{4}\bigl(\frac{10}{9}\bigr) + \frac{5}{2}\bigl(\frac{1}{3}\bigr) - \frac{3}{4}\bigl(\frac{1}{18}\bigr) - \frac{7}{4}\bigl(\frac{3}{2}\bigr) = \frac{60 + 60 - 3 - 189}{72} = -\frac{72}{72} = -1$.
+
+\end{itemize}
+Hence $\mathcal{C} = -h_M$ in $\mathbb{F}_p$, and $\mathcal{W}_p \equiv -p j_3 q_2 + (-\frac{1}{2} - 1) p^2 j_3 H_M^{(2)} = -p j_3 q_2 - \frac{3}{2} p^2 j_3 H_M^{(2)} \pmod{p^3}$.
+\end{proof}
+
+\subsection{Proofs of Theorem 1.1(1), Theorem 1.2(b), and Theorem 1.1}
+
+\begin{proof}[{Proof of Theorem 1.1(1)}]
+For $0 \le d \le p - 2$ and $0 \le 3j \le d$, expanding $\binom{p+j}{d+1} = \sum_{s=0}^{j} \binom{j}{s}\binom{p}{d+1-s}$ with $\binom{p}{d+1-s} \equiv \frac{p(-1)^{d-s}}{d+1-s}\bigl(1 - p H_{d-s}\bigr) \pmod{p^3}$, evaluating the partial-fraction sums $\sum_{s=0}^{j} \frac{(-1)^s \binom{j}{s}}{d+1-s} = \frac{(-1)^j}{(d+1)\binom{d}{j}}$ and $\sum_{s=0}^{j} \frac{(-1)^s \binom{j}{s} H_{d-s}}{d+1-s} = \frac{(-1)^j}{(d+1)\binom{d}{j}}(H_{d-j} - H_j)$, and applying Trinity I and Trinity III (Proposition 3.2(1),(3)) gives
+\[
+S_{\mathrm{low}} \equiv \underbrace{p \sum_{d=0}^{p-2} \frac{(-2)^d}{d + 1} A_d}_{S_{\mathrm{low},1}} + \underbrace{p^2 \sum_{d=0}^{p-2} \frac{(-2)^d}{d + 1} G_d}_{S_{\mathrm{low},2}} \pmod{p^3}.
+\]
+By Formula (B) (Theorem 7.2), $S_{\mathrm{low},2} \equiv -p^2 j_3 H_M^{(2)} \pmod{p^3}$.
+
+Next we combine $S_{\mathrm{low},1} + S_{\mathrm{high}}$ modulo $p^3$. For $N \le d \le p - 2$, Proposition 4.1(3) ($A_{p-1} \equiv j_3 \pmod{p^2}$, $G_{p-1} \equiv 0 \pmod{p}$) and the congruence $\binom{2k}{k} \equiv -p\binom{2k}{k}(H_k - H_{2k}) \pmod{p^2}$ for $N < k \le p - 1$ (since $v_p(\binom{2k}{k}) = 1$ and $p H_{2k} \equiv 1 \pmod{p}$) give $A_d \equiv j_3 - \frac{1}{3} p G_d \pmod{p^2}$. Substituting this on $N \le d \le p - 2$, replacing the index $r \in \{1, \dots, N\}$ in $S_{\mathrm{high}}$ (Proposition 8.2) by $d = r - 1 \in \{0, \dots, N - 1\}$ (where $\frac{(-2)^r}{r} = -2 \frac{(-2)^d}{d + 1}$), applying Formula (B) to the resulting $-\frac{1}{3} p^2 \sum_{d=0}^{p-2} \frac{(-2)^d}{d+1} G_d \equiv +\frac{1}{3} p^2 j_3 H_M^{(2)} \pmod{p^3}$ (with $+\frac{2}{3} p^2$ on $d < N$ and $-\frac{1}{3} p^2$ on $d \ge N$), and applying Abel summation to $\sum_{d=0}^{N-1} \frac{(-2)^d}{d+1}(A_d - j_3)$ and $\sum_{d=0}^{N-1} \frac{(-2)^d}{(d+1)^2}(A_d - j_3)$ together with the modulo-$p^2$ central-binomial congruence
+\[
+\binom{2k}{k} \equiv (-4)^k \binom{N}{k}\left(1 + p\Bigl(H_{2k} - \frac{1}{2} H_k\Bigr)\right) \pmod{p^2} \qquad (0 \le k \le N)
+\]
+cancels every occurrence of $H_{2k}$ and EVERY occurrence of $s_N(-2)$ identically: indeed, $\bigl(1 + p(H_{2k} - \frac{1}{2} H_k)\bigr)\bigl(\frac{3}{2} + p q_2 + \frac{3}{2} p(H_k - H_{2k})\bigr) \equiv \frac{3}{2} + p q_2 + \frac{3}{4} p H_k \pmod{p^2}$ (since $\frac{3}{2}(H_{2k} - \frac{1}{2} H_k) + \frac{3}{2}(H_k - H_{2k}) = +\frac{3}{4} H_k$), transforming $S_{\mathrm{low},1} + S_{\mathrm{high}}$ into $\mathcal{W}_p$ of Proposition 8.3. Hence
+\[
+S_{\mathrm{low},1} + S_{\mathrm{high}} \equiv \mathcal{W}_p \equiv -p\,j_3 q_2 - \frac{3}{2} p^2 j_3 H_M^{(2)} \pmod{p^3}.
+\]
+
+Adding $S_{\mathrm{low},1} + S_{\mathrm{high}}$, $S_{\mathrm{low},2}$, and $S_{\mathrm{mid}}$ (Proposition 8.1) yields
+\begin{align*}
+\sum_{k=0}^{p-1} (-1)^k a(k) &\equiv \left(j_3 + p j_3 q_2 + \frac{7}{3} p^2 j_3 H_M^{(2)}\right) - p^2 j_3 H_M^{(2)} + \left(-p j_3 q_2 - \frac{3}{2} p^2 j_3 H_M^{(2)}\right) \\
+&= j_3 + \left(\frac{7}{3} - 1 - \frac{3}{2}\right) p^2 j_3 H_M^{(2)} = j_3 - \frac{1}{6} p^2 j_3 H_M^{(2)} \pmod{p^3}.
+\end{align*}
+Finally, by Lehmer's congruence $H_M^{(2)} \equiv \frac{1}{2} j_3 B_{p-2}(\frac{1}{3}) \pmod{p}$ (Proposition 4.1(2)) and $j_3^2 = 1$, we have $-\frac{1}{6} p^2 j_3 H_M^{(2)} \equiv -\frac{1}{12} p^2 B_{p-2}(\frac{1}{3}) \pmod{p^3}$, completing the proof of Theorem 1.1(1).
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 1.2(b) and Theorem 1.1}]
+Let $p > 3$ be prime. Write $S_0 = \sum_{k=0}^{p-1} (-1)^k a(k)$, $S_1 = \sum_{k=0}^{p-1} k(-1)^k a(k)$, and $S_w = \sum_{k=0}^{p-1} (6k + 5)(-1)^k a(k)$, so $6 S_1 = S_w - 5 S_0$. By Theorem 1.2(a) and Theorem 1.1(1),
+\begin{align*}
+6 S_1 &\equiv 3p + p^2\bigl(2 + 8 q_p(2)\bigr) - 5\left(j_3 - \frac{p^2}{12} B_{p-2}\left(\frac{1}{3}\right)\right) \\
+&= -5 j_3 + 3p + 2p^2\bigl(1 + 4 q_p(2)\bigr) + \frac{5}{12} p^2 B_{p-2}\left(\frac{1}{3}\right) \pmod{p^3}.
+\end{align*}
+Since $p > 3$, $6^{-1} \in \mathbb{Z}_{(p)}$; multiplying through by $\frac{1}{6}$ yields Theorem 1.2(b). Finally, assembling Theorem 1.1(1) (above), Theorem 1.1(2) (Section 7.2), Theorem 1.1(3) (Section 4.2), and Theorem 1.1(4)--(5) (Section 2) completes the proof of Theorem 1.1.
+\end{proof}
+
+
+
+\section{Numerical Verification}
+
+Using exact rational arithmetic, the odd integer quotients $m_n = n^{-1}\sum_{k=0}^{n-1} (6k + 5)(-1)^k a(k)$ of Theorem~1.1(4) for $1 \le n \le 7$ are
+\[
+m_1 = 5,\; m_2 = 41,\; m_3 = 33,\; m_4 = -5731,\; m_5 = -93667,\; m_6 = -254415,\; m_7 = 18094457,
+\]
+all odd integers. For $p = 2$, $S_w = 82 = 3(2) + 19(4)$ and $\sum_{k=1}^{1} (-1)^k a(k)/k = 7 \equiv -3 \equiv 1 \pmod{2}$. For $p = 3$, $S_w = 99 = 3(3) + 10(9)$ and $\sum_{k=1}^{2} (-1)^k a(k)/k = 15/2 \equiv -6 \equiv 0 \pmod{3}$.
+
+Table~\ref{tab:num} records, for each prime $5 \le p \le 19$, the simultaneous agreement of left- and right-hand sides across Theorem~1.1(1), (2), (3), (5) and Theorem~1.2(a), (b), where $S_0 = \sum_{k=0}^{p-1} (-1)^k a(k)$, $S_{H2} = \sum_{k=0}^{p-1} (-1)^k a(k) H_k^{(2)}$, $S_{\mathrm{rec}} = \sum_{k=1}^{p-1} (-1)^k a(k)/k$, $S_w = \sum_{k=0}^{p-1} (6k + 5)(-1)^k a(k)$, and $S_1 = \sum_{k=0}^{p-1} k(-1)^k a(k)$, with residues reduced into $\{0, 1, \dots, p^r - 1\}$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact supercongruence residues for primes $5 \le p \le 19$.}
+\label{tab:num}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$p$ & $p^3$ & $(p/3)$ & $S_0 \bmod p^3$ & $S_{H2} \bmod p$ & $q_p(2) \bmod p$ & $S_{\mathrm{rec}} \bmod p$ & $\frac{S_w - 3p}{p^2} \bmod p$ & $S_1 \bmod p^3$ \\
+\midrule
+$5$  & $125$  & $-1$ & $24$   & $3$  & $3$  & $2$ & $1$ & $70$ \\
+$7$  & $343$  & $+1$ & $148$  & $6$  & $2$  & $2$ & $4$ & $313$ \\
+$11$ & $1331$ & $-1$ & $846$  & $4$  & $5$  & $3$ & $9$ & $813$ \\
+$13$ & $2197$ & $+1$ & $1184$ & $7$  & $3$  & $8$ & $0$ & $1583$ \\
+$17$ & $4913$ & $-1$ & $1444$ & $8$  & $13$ & $7$ & $4$ & $3092$ \\
+$19$ & $6859$ & $+1$ & $3611$ & $13$ & $3$  & $1$ & $7$ & $851$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In every row, $B_{p-2}(\frac{1}{3}) \bmod p$ agrees with $S_{H2} \bmod p$ --- specifically, $B_3(\frac{1}{3}) = \frac{1}{27} \equiv 3 \pmod{5}$, $B_5(\frac{1}{3}) = -\frac{5}{243} \equiv 6 \pmod{7}$, $B_9(\frac{1}{3}) = -\frac{809}{19683} \equiv 4 \pmod{11}$, $B_{11}(\frac{1}{3}) = \frac{20317}{177147} \equiv 7 \pmod{13}$, $B_{15}(\frac{1}{3}) = \frac{34607305}{14348907} \equiv 8 \pmod{17}$, and $B_{17}(\frac{1}{3}) = -\frac{2145998417}{129140163} \equiv 13 \pmod{19}$ --- while $(\frac{p}{3}) - \frac{p^2}{12} B_{p-2}(\frac{1}{3}) \bmod p^3$ agrees with $S_0 \bmod p^3$, $-6 q_p(2) \bmod p$ agrees with $S_{\mathrm{rec}} \bmod p$, $(2 + 8 q_p(2)) \bmod p$ agrees with $(S_w - 3p)/p^2 \bmod p$, and the right-hand side of Theorem~1.2(b) agrees with $S_1 \bmod p^3$.
+
+\section{Lean 4 Formalization}
+
+The entire proof is formalized from first principles in a single self-contained Lean~4 / Mathlib module (\texttt{OeisA245329.lean}, 9,396 lines) importing \texttt{BernoulliPolynomials}, \texttt{LegendreSymbol.\allowbreak JacobiSymbol}, and \texttt{Padics.\allowbreak PadicVal.\allowbreak Basic} from \texttt{Mathlib.\allowbreak NumberTheory} in its public interface, together with \texttt{Mathlib.\allowbreak Algebra.\allowbreak Polynomial.\allowbreak Roots}, \texttt{Mathlib.\allowbreak Data.\allowbreak ZMod.\allowbreak Basic}, \texttt{Mathlib.\allowbreak NumberTheory.\allowbreak LegendreSymbol.\allowbreak QuadraticReciprocity}, and the standard tactics \texttt{FieldSimp}, \texttt{Linarith}, \texttt{NormNum}, and \texttt{Ring} in the proof body. No custom axioms, unproved assumptions, computational reflection tactics, or raised heartbeat limits are used, and every exported theorem depends solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+Table~\ref{tab:lean} records the public interface in namespace \texttt{OeisA245329}, consisting of five definitions and eight theorems.
+
+\begin{table}[ht]
+\centering
+\caption{Public definitions and theorems in \texttt{OeisA245329.lean}.}
+\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lean 4 declaration & Line & Mathematical role \\
+\midrule
+\leandecl{OeisA245329.a} & \texttt{\#L172} & Sequence $a(n) = \sum_{k=0}^{n} \binom{n}{k}^3 (-8)^k$ \\
+\leandecl{OeisA245329.H2} & \texttt{\#L175} & Harmonic square $H_k^{(2)} = \sum_{j=1}^{k} j^{-2}$ \\
+\leandecl{OeisA245329.RatCong} & \texttt{\#L178} & Congruence $x = y \vee r \le v_p(x - y)$ \\
+\leandecl{OeisA245329.B} & \texttt{\#L182} & Bernoulli value $B_m(1/3)$ \\
+\leandecl{OeisA245329.fermatQuot} & \texttt{\#L185} & Fermat quotient $q_p(b) = (b^{p-1} - 1)/p$ \\
+\leandecl{OeisA245329.weighted\_sum\_div\_odd} & \texttt{\#L745} & Theorem~1.1(4) (odd mean quotient) \\
+\leandecl{OeisA245329.weighted\_sum\_mod\_cube} & \texttt{\#L823} & Theorem~1.2(a) (weighted sum mod $p^3$) \\
+\leandecl{OeisA245329.weighted\_sum\_mod\_sq} & \texttt{\#L874} & Theorem~1.1(5) (weighted sum mod $p^2$) \\
+\leandecl{OeisA245329.alternating\_reciprocal\_sum\_mod\_prime} & \texttt{\#L3569} & Theorem~1.1(3) (reciprocal sum mod $p$) \\
+\leandecl{OeisA245329.alternating\_harmonic\_sq\_sum\_mod\_prime} & \texttt{\#L7946} & Theorem~1.1(2) ($H_k^{(2)}$-sum mod $p$) \\
+\leandecl{OeisA245329.alternating\_sum\_mod\_cube} & \texttt{\#L9210} & Theorem~1.1(1) (alternating sum mod $p^3$) \\
+\leandecl{OeisA245329.alternating\_first\_moment\_mod\_cube} & \texttt{\#L9350} & Theorem~1.2(b) (first moment mod $p^3$) \\
+\leandecl{OeisA245329.oeis\_a245329} & \texttt{\#L9379} & Theorem~1.1 (full five-part theorem) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Beu26}
+F.~Beukers, \emph{Supercongruences using modular forms}, Algebra Number Theory \textbf{20} (2026), no.~9, 1727--1768, \href{https://doi.org/10.2140/ant.2026.20.1727}{doi:10.2140/ant.2026.20.1727}.
+
+\bibitem{BG26}
+R.~Blanco G\'omez, \emph{Franel numbers at $1/8$: proof of a conjecture of Z.-W.~Sun and of his $p$-adic tower}, Zenodo preprint, Oct.~29, 2026, \href{https://doi.org/10.5281/zenodo.23753301}{doi:10.5281/zenodo.23753301}.
+
+\bibitem{Leh38}
+E.~Lehmer, \emph{On congruences involving Bernoulli numbers and the quotients of Fermat and Wilson}, Ann.\ of Math.\ (2) \textbf{39} (1938), no.~2, 350--360, \href{https://doi.org/10.2307/1968791}{doi:10.2307/1968791}.
+
+\bibitem{Liu20}
+J.-C.~Liu, \emph{On two congruences involving Franel numbers}, Rev.\ R.\ Acad.\ Cienc.\ Exactas F\'is.\ Nat.\ Ser.\ A Mat.\ RACSAM \textbf{114} (2020), no.~4, Art.~201, \href{https://doi.org/10.1007/s13398-020-00935-y}{doi:10.1007/s13398-020-00935-y}.
+
+\bibitem{Mac15}
+P.~A.~MacMahon, \emph{Combinatory Analysis}, Vol.~1, Cambridge Univ.\ Press, Cambridge, 1915.
+
+\bibitem{Mao20}
+G.-S.~Mao, \emph{On two congruences involving Ap\'ery and Franel numbers}, Results Math.\ \textbf{75} (2020), no.~4, Art.~159, \href{https://doi.org/10.1007/s00025-020-01291-4}{doi:10.1007/s00025-020-01291-4}.
+
+\bibitem{MT13}
+S.~Mattarei and R.~Tauraso, \emph{Congruences for central binomial sums and finite polylogarithms}, J.~Number Theory \textbf{133} (2013), no.~1, 131--157, \href{https://doi.org/10.1016/j.jnt.2012.05.036}{doi:10.1016/j.jnt.2012.05.036}.
+
+\bibitem{MS18}
+Y.-P.~Mu and Z.-W.~Sun, \emph{Telescoping method and congruences for double sums}, Int.\ J.\ Number Theory \textbf{14} (2018), no.~1, 143--165, \href{https://doi.org/10.1142/S1793042118500100}{doi:10.1142/S1793042118500100}.
+
+\bibitem{Sun13}
+Z.-W.~Sun, \emph{Congruences for Franel numbers}, Adv.\ in Appl.\ Math.\ \textbf{51} (2013), no.~4, 524--535, \href{https://doi.org/10.1016/j.aam.2013.06.004}{doi:10.1016/j.aam.2013.06.004}.
+
+\bibitem{Sun14}
+Z.-W.~Sun, Sequence A245329 in \emph{The On-Line Encyclopedia of Integer Sequences}, July~18, 2014, \url{https://oeis.org/A245329}.
+
+\bibitem{Sun16}
+Z.-W.~Sun, \emph{Congruences involving $g_n(x) = \sum_{k=0}^{n} \binom{n}{k}^{2} \binom{2k}{k} x^k$}, Ramanujan J.\ \textbf{40} (2016), no.~3, 511--533, \href{https://doi.org/10.1007/s11139-015-9727-3}{doi:10.1007/s11139-015-9727-3}.
+
+\bibitem{ST10}
+Z.-W.~Sun and R.~Tauraso, \emph{New congruences for central binomial coefficients}, Adv.\ in Appl.\ Math.\ \textbf{45} (2010), no.~1, 125--148, \href{https://doi.org/10.1016/j.aam.2010.01.001}{doi:10.1016/j.aam.2010.01.001}.
+
+\bibitem{Wol62}
+J.~Wolstenholme, \emph{On certain properties of prime numbers}, Quart.\ J.\ Pure Appl.\ Math.\ \textbf{5} (1862), 35--39.
+
+\end{thebibliography}
+
+\end{document}
