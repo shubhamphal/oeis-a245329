@@ -8226,7 +8226,7 @@ theorem alternating_harmonic_sq_sum_mod_prime :
  refine bg hp y ?_
  have hH:j3^2=1:=cr hp hp3;have hJ:=bd hp (V hp (G hp 2) (bj hp (jacobiSym p 3))) (ee hp hp3)
  have hB : (2:Q)*j3*(1/2*j3*B (p-2)) = B (p-2) := by linear_combination B (p-2)*hH
- have hJ' : RC p 1 (2*j3*H2 M) (2*j3*(1/2*j3*B (p-2))) := by simpa only [Int.cast_ofNat] using hJ
+ have hJ' : RC p 1 (2*j3*H2 M) (2*j3*(1/2*j3*B (p-2))) := by push_cast at hJ; exact hJ
  rwa [hB] at hJ'
 private lemma fd {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : RC p 3 ((-2:Q)^(p-1)*∑ j∈range ((p-1)/3+1),
  (choose (2*j) j*choose (3*j) j*choose (p-1) (3*j):Q) * (-3:Q)^(p-1-3*j)*(choose (p+j) p:Q))
