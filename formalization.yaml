@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Resolution of Zhi-Wei Sun's Supercongruence Conjecture for the Cubic Binomial Sequence OEIS A245329"
+  description: >-
+    Self-contained Lean 4 / Mathlib formalization unconditionally proving all
+    five parts of Zhi-Wei Sun's July 18, 2014 supercongruence and divisibility
+    conjecture for the cubic binomial sequence a(n) = sum_{k=0}^n C(n, k)^3 (-8)^k
+    (OEIS A245329; also Conjecture 4.3 of Z.-W. Sun, Ramanujan J. 40 (2016),
+    511-533), together with modulo-p^3 refinements for the
+    (6k + 5)-weighted alternating sum and the alternating first moment, and the
+    companion AMS LaTeX paper in paper/oeis_a245329.tex. The proof combines a
+    bivariate Wilf-Zeilberger telescoping identity (recovering Mu and Sun's
+    2018 divisibility theorem and establishing the mod-p^2 and mod-p^3 weighted
+    congruences), MacMahon's cubic binomial transformation, three exact
+    central-binomial-trinomial identities, four Legendre harmonic identities,
+    functional equations of finite polylogarithms and double harmonic sums over
+    F_p[alpha]/(alpha^2 + 3), and four Pascal binomial-transform identities.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11A07", "11B65", "11B68", "05A10", "05A19"]
+
+sources:
+  - title: "Resolution of Zhi-Wei Sun's Supercongruence Conjecture for the Cubic Binomial Sequence OEIS A245329"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/oeis_a245329.tex"
+    relationship: "other"
+    note: "Complete elementary resolution of all five assertions of Zhi-Wei Sun's conjecture for OEIS A245329 (parts (1)-(5)) together with modulo-p^3 weighted and first-moment refinements, formalized in OeisA245329.lean with AMS paper paper/oeis_a245329.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Sequence A245329 in The On-Line Encyclopedia of Integer Sequences"
+    authors:
+      - "Zhi-Wei Sun"
+    type: "website"
+    location: "https://oeis.org/A245329"
+    relationship: "background"
+    note: "Source OEIS entry A245329 (authored by Zhi-Wei Sun on July 18, 2014), stating Conjectures (i) and (ii) for a(n) = sum_{k=0}^n C(n, k)^3 (-8)^k."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Congruences involving g_n(x) = sum_{k=0}^n C(n, k)^2 C(2k, k) x^k"
+    authors:
+      - "Zhi-Wei Sun"
+    type: "paper"
+    location: "https://doi.org/10.1007/s11139-015-9727-3"
+    relationship: "background"
+    note: "Published formulation of the supercongruence conjectures for a(n) in Ramanujan J. 40 (2016), no. 3, 511-533 (Conjecture 4.3)."
+    author_endorsement: "not-contacted"
+  - title: "Telescoping method and congruences for double sums"
+    authors:
+      - "Yan-Ping Mu"
+      - "Zhi-Wei Sun"
+    type: "paper"
+    location: "https://doi.org/10.1142/S1793042118500100"
+    relationship: "background"
+    note: "Int. J. Number Theory 14 (2018), no. 1, 143-165; Theorem 1.3 previously proved the odd-quotient divisibility part (4) of OEIS A245329, which is reproved here alongside part (5) and its modulo-p^3 refinement."
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete proof of all eight exported theorems in namespace OeisA245329:
+    alternating sum modulo p^3 in terms of (p/3) and B_{p-2}(1/3) for every
+    prime p > 3 (alternating_sum_mod_cube); H_k^{(2)}-weighted alternating sum
+    modulo p for every prime p > 3 (alternating_harmonic_sq_sum_mod_prime);
+    alternating reciprocal sum modulo p for every prime p
+    (alternating_reciprocal_sum_mod_prime); exact divisibility by n with odd
+    integer quotient for sum_{k=0}^{n-1} (6k + 5)(-1)^k a(k) for all n >= 1
+    (weighted_sum_div_odd); weighted alternating sum congruent to 3p modulo p^2
+    for every prime p (weighted_sum_mod_sq) and congruent to
+    3p + p^2 (2 + 8 q_p(2)) modulo p^3 for every prime p > 3
+    (weighted_sum_mod_cube); alternating first moment modulo p^3 for every
+    prime p > 3 (alternating_first_moment_mod_cube); and the full five-part
+    conjunction resolving OEIS A245329 (oeis_a245329).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing proof construction, Lean 4 formalization against Mathlib, kernel and axiom verification, comparator checking, and AMS paper preparation."
+      scope: "Elementary supercongruence proofs, Lean 4 definitions and theorems in OeisA245329.lean, and companion exposition paper/oeis_a245329.tex."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel with strict Mathlib standard linting and official leanprover/comparator across all eight exported theorems (zero sorry, zero decide or native_decide, zero maxHeartbeats overrides, standard axioms propext, Classical.choice, and Quot.sound), statement-fidelity check of all five clauses against OEIS A245329, independent exact rational verification of all main and intermediate identities across small primes, and declaration-level alignment check against paper/oeis_a245329.tex."
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "OeisA245329.lean"
+    description: "Self-contained formalization of all five parts of Zhi-Wei Sun's conjecture for OEIS A245329 and two modulo-p^3 refinements."
+  - path: "Challenge.lean"
+    description: "Challenge interface containing all five exported definitions and the eight theorem statements for leanprover/comparator."
+  - path: "Solution.lean"
+    description: "Solution module importing OeisA245329 for comparator verification."
+
+alignment:
+  definitions: "matched"
+  statements:
+    - source: "Theorem 1.1 (paper/oeis_a245329.tex); full five-part conjecture of Zhi-Wei Sun for OEIS A245329"
+      lean: "OeisA245329.oeis_a245329"
+      module: "OeisA245329"
+      status: "proved"
+      note: "Complete five-part conjunction proving Conjectures (i) and (ii) of OEIS A245329."
+    - source: "Theorem 1.1(1) (paper/oeis_a245329.tex); OEIS A245329 Conjecture (i), first congruence"
+      lean: "OeisA245329.alternating_sum_mod_cube"
+      module: "OeisA245329"
+      status: "proved"
+      note: "Proves sum_{k=0}^{p-1} (-1)^k a(k) == (p/3) - (p^2/12) B_{p-2}(1/3) (mod p^3) for every prime p > 3."
+    - source: "Theorem 1.1(2) (paper/oeis_a245329.tex); OEIS A245329 Conjecture (i), second congruence"
+      lean: "OeisA245329.alternating_harmonic_sq_sum_mod_prime"
+      module: "OeisA245329"
+      status: "proved"
+      note: "Proves sum_{k=0}^{p-1} (-1)^k a(k) H_k^{(2)} == B_{p-2}(1/3) (mod p) for every prime p > 3."
+    - source: "Theorem 1.1(3) (paper/oeis_a245329.tex); OEIS A245329 Conjecture (i), third congruence"
+      lean: "OeisA245329.alternating_reciprocal_sum_mod_prime"
+      module: "OeisA245329"
+      status: "proved"
+      note: "Proves sum_{k=1}^{p-1} (-1)^k a(k) / k == -3(2^p - 2) / p (mod p) for every prime p."
+    - source: "Theorem 1.1(4) (paper/oeis_a245329.tex); OEIS A245329 Conjecture (ii), divisibility (Mu and Sun 2018, Theorem 1.3)"
+      lean: "OeisA245329.weighted_sum_div_odd"
+      module: "OeisA245329"
+      status: "proved"
+      note: "Proves that for every n >= 1 there is an odd integer m such that sum_{k=0}^{n-1} (6k + 5)(-1)^k a(k) = n * m."
+    - source: "Theorem 1.1(5) (paper/oeis_a245329.tex); OEIS A245329 Conjecture (ii), modulo-p^2 congruence"
+      lean: "OeisA245329.weighted_sum_mod_sq"
+      module: "OeisA245329"
+      status: "proved"
+      note: "Proves sum_{k=0}^{p-1} (6k + 5)(-1)^k a(k) == 3p (mod p^2) for every prime p."
+    - source: "Theorem 1.2(a) (paper/oeis_a245329.tex); modulo-p^3 weighted refinement"
+      lean: "OeisA245329.weighted_sum_mod_cube"
+      module: "OeisA245329"
+      status: "proved"
+      note: "Proves sum_{k=0}^{p-1} (6k + 5)(-1)^k a(k) == 3p + p^2 (2 + 8 q_p(2)) (mod p^3) for every prime p > 3."
+    - source: "Theorem 1.2(b) (paper/oeis_a245329.tex); alternating first-moment supercongruence modulo p^3"
+      lean: "OeisA245329.alternating_first_moment_mod_cube"
+      module: "OeisA245329"
+      status: "proved"
+      note: "Proves sum_{k=0}^{p-1} k(-1)^k a(k) == -(5/6)(p/3) + (1/2)p + (1/3)p^2(1 + 4 q_p(2)) + (5/72)p^2 B_{p-2}(1/3) (mod p^3) for every prime p > 3."

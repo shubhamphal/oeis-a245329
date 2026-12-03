@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA245329.weighted_sum_div_odd",
+    "OeisA245329.weighted_sum_mod_cube",
+    "OeisA245329.weighted_sum_mod_sq",
+    "OeisA245329.alternating_reciprocal_sum_mod_prime",
+    "OeisA245329.alternating_harmonic_sq_sum_mod_prime",
+    "OeisA245329.alternating_sum_mod_cube",
+    "OeisA245329.alternating_first_moment_mod_cube",
+    "OeisA245329.oeis_a245329"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
